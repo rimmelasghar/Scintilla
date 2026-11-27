@@ -38,21 +38,56 @@ Scintilla sits between the AI and the data and handles those three things.
 
 ## Architecture
 
+```mermaid
+flowchart TB
+    idp["Identity provider<br/><small>Keycloak · Entra ID · SSO</small>"]
+    client["MCP client<br/><small>Claude · agents · vendor apps</small>"]
+    pg[("PostgreSQL<br/><small>audit · append-only, hash-chained</small>")]
+    redis[("Redis<br/><small>rate-limit counters, no PHI</small>")]
+
+    idp -. "OAuth 2.1 bearer token (JWT)" .-> client
+    client -- "MCP over HTTPS" --> mask
+
+    subgraph scintilla["Scintilla · FastMCP 4.2.6"]
+        direction TB
+        subgraph pipeline["Middleware, outermost first"]
+            direction LR
+            mask["Error masking<br/><small>opaque errors, correlation id</small>"]
+            ctx["Request context<br/><small>principal from verified JWT</small>"]
+            audit["Audit<br/><small>attempt + outcome, fails closed</small>"]
+            rl["Rate limit<br/><small>token bucket per principal</small>"]
+            authz["Authorization<br/><small>deny by default · care team · consent</small>"]
+            resp["Response limit<br/><small>size cap</small>"]
+            mask --> ctx --> audit --> rl --> authz --> resp
+        end
+        tools["Governed tools<br/><small>8 read-only tools, typed in and out</small>"]
+        subgraph domain["Domain layer, used by tools"]
+            direction LR
+            cqlreg["Approved measures<br/><small>CQL registry, SHA-256 checked</small>"]
+            term["Terminology<br/><small>LOINC · SNOMED CT · ICD-9-CM · ATC</small>"]
+            deid["De-identification<br/><small>allowlists · HMAC pseudonyms · small-cell suppression</small>"]
+        end
+        resp --> tools
+        tools --> domain
+    end
+
+    audit -- "insert only" --> pg
+    rl -- "counters" --> redis
+    tools -- "own service token" --> fhir["FHIR R4 server<br/><small>HAPI · Medplum · Azure Health Data</small>"]
+    cqlreg -- "approved measures only" --> cql["CQL engine<br/><small>HAPI clinical reasoning · $evaluate-measure</small>"]
+
+    classDef ext fill:#0f1a30,stroke:#4a5878,color:#e9edf5
+    classDef core fill:#1c2640,stroke:#33415f,color:#e9edf5
+    classDef key fill:#1c2640,stroke:#f2703f,stroke-width:2px,color:#e9edf5
+    class idp,client,pg,redis,fhir,cql ext
+    class mask,ctx,rl,resp,cqlreg,term,deid core
+    class audit,authz,tools key
+    style scintilla fill:#141c30,stroke:#f2703f,stroke-width:2px,color:#f2703f
+    style pipeline fill:#141c30,stroke:#33415f,color:#a3adc2
+    style domain fill:#18213a,stroke:#3a4870,stroke-dasharray:4 4,color:#a3adc2
 ```
-AI client (Claude, agents, vendor apps)
-        │  MCP
-        ▼
-┌─────────────────────────────┐
-│        Scintilla            │
-│  ├─ MCP tools               │
-│  ├─ Policy & consent        │
-│  ├─ De-identification       │
-│  └─ Audit log               │
-└──────┬───────────────┬──────┘
-       │ FHIR REST     │ CQL
-       ▼               ▼
-   FHIR server     CQL engine
-```
+
+Every tool call goes through the middleware in order. The call is audited before any data access and again with its outcome; if the audit write fails, the call is denied. The client's token is never forwarded: Scintilla calls FHIR and the CQL engine with its own service credentials. FHIR content is treated as data, never as instructions. See [`docs/tools.md`](docs/tools.md) for what each tool returns and deliberately withholds, and [`docs/adr/`](docs/adr/) for the design decisions.
 
 ## Status
 
