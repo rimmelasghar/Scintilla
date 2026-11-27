@@ -24,12 +24,20 @@ def prod_overrides(**auth_overrides: Any) -> dict[str, Any]:
         "env": Environment.PROD,
         "public_url": "https://scintilla.test.invalid/mcp",
         "auth": AuthSettings(**auth),
-        "fhir": FhirSettings(
-            base_url="https://fhir.test.invalid/fhir",  # type: ignore[arg-type]
-            client_id="test-client",
-            client_secret=SecretStr("unit-test-fhir-secret-not-real"),
-        ),
+        "fhir": prod_fhir(),
     }
+
+
+def prod_fhir(**overrides: Any) -> FhirSettings:
+    values: dict[str, Any] = {
+        "base_url": "https://fhir.test.invalid/fhir",
+        "auth_mode": "client_credentials",
+        "token_url": "https://idp.test.invalid/token",
+        "client_id": "test-client",
+        "client_secret": SecretStr("unit-test-fhir-secret-not-real"),
+    }
+    values.update(overrides)
+    return FhirSettings(**values)
 
 
 def test_valid_prod_settings_pass_validation() -> None:
@@ -56,13 +64,21 @@ def test_auth_disabled_refused_in_prod() -> None:
 
 def test_plain_http_fhir_refused_in_prod() -> None:
     overrides = prod_overrides()
-    overrides["fhir"] = FhirSettings(
-        base_url="http://fhir.test.invalid/fhir",  # type: ignore[arg-type]
-        client_id="test-client",
-        client_secret=SecretStr("unit-test-fhir-secret-not-real"),
-    )
+    overrides["fhir"] = prod_fhir(base_url="http://fhir.test.invalid/fhir")
     with pytest.raises(ValidationError, match="https"):
         make_settings(**overrides)
+
+
+def test_plain_http_token_url_refused_in_prod() -> None:
+    overrides = prod_overrides()
+    overrides["fhir"] = prod_fhir(token_url="http://idp.test.invalid/token")
+    with pytest.raises(ValidationError, match="token_url"):
+        make_settings(**overrides)
+
+
+def test_client_credentials_need_all_parts() -> None:
+    with pytest.raises(ValidationError, match="client_credentials"):
+        prod_fhir(client_secret=None)
 
 
 def test_missing_fhir_service_credentials_refused_in_prod() -> None:
@@ -108,6 +124,8 @@ def test_main_refuses_to_start_outside_dev(monkeypatch: pytest.MonkeyPatch) -> N
     monkeypatch.setenv("SCINTILLA_AUTH__ISSUER", "https://idp.test.invalid/realms/test")
     monkeypatch.setenv("SCINTILLA_AUTH__JWKS_URI", "https://idp.test.invalid/certs")
     monkeypatch.setenv("SCINTILLA_FHIR__BASE_URL", "https://fhir.test.invalid/fhir")
+    monkeypatch.setenv("SCINTILLA_FHIR__AUTH_MODE", "client_credentials")
+    monkeypatch.setenv("SCINTILLA_FHIR__TOKEN_URL", "https://idp.test.invalid/token")
     monkeypatch.setenv("SCINTILLA_FHIR__CLIENT_ID", "test-client")
     monkeypatch.setenv("SCINTILLA_FHIR__CLIENT_SECRET", "unit-test-fhir-secret-not-real")
     monkeypatch.setenv("SCINTILLA_DEID__HMAC_KEY", "unit-test-hmac-key-0123456789abcdef")

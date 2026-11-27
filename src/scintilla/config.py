@@ -8,7 +8,7 @@ configuration must stop the process before it can serve a request.
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import Self
+from typing import Literal, Self
 from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, SecretStr, model_validator
@@ -58,10 +58,20 @@ class FhirSettings(BaseModel):
     max_pages: int = Field(default=5, ge=1, le=20)
     max_resources: int = Field(default=500, ge=1, le=2000)
     max_page_bytes: int = Field(default=2_000_000, ge=10_000, le=20_000_000)
-    # Service credentials (client credentials grant) are not implemented in v0.1.
-    # Non-dev environments refuse to start until they are; see Settings validator.
+    # Scintilla's own service credentials (ADR-0002). `none` is dev only.
+    auth_mode: Literal["none", "client_credentials"] = "none"
+    token_url: HttpUrl | None = None
+    scope: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_./*:\- ]{1,200}$")
     client_id: str | None = None
     client_secret: SecretStr | None = None
+
+    @model_validator(mode="after")
+    def _check_credentials(self) -> Self:
+        if self.auth_mode == "client_credentials" and (
+            self.token_url is None or self.client_id is None or self.client_secret is None
+        ):
+            raise ValueError("client_credentials needs token_url, client_id and client_secret")
+        return self
 
 
 class DeidSettings(BaseModel):
@@ -124,8 +134,10 @@ class Settings(BaseSettings):
             problems.append("fhir.base_url must use https")
         if self.public_url.scheme != "https":
             problems.append("public_url must use https")
-        if self.fhir.client_id is None or self.fhir.client_secret is None:
-            problems.append("fhir service credentials are required")
+        if self.fhir.auth_mode != "client_credentials":
+            problems.append("fhir service credentials are required (auth_mode=client_credentials)")
+        elif self.fhir.token_url is not None and self.fhir.token_url.scheme != "https":
+            problems.append("fhir.token_url must use https")
         if problems:
             # Messages name settings only, never their values.
             raise ValueError("unsafe configuration: " + "; ".join(problems))
