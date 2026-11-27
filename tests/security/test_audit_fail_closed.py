@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import re
+
 import respx
 
 from scintilla.audit.store import AuditEntry, AuditPhase, AuditRecord, InMemoryAuditStore
 from scintilla.config import Settings
 from tests.conftest import build, call, claims, lab_args, mock_allowing_fhir
+
+CLINICAL_VALUE = re.compile(r"(?<![\d.])7\.2(?![\d])")
 
 
 class FailingStore:
@@ -61,7 +65,9 @@ async def test_audit_records_hold_no_clear_patient_id_or_payload(
 
     dumped = "".join(r.model_dump_json() for r in audit_store.records)
     assert "test-patient-001" not in dumped
-    assert "7.2" not in dumped
+    # The lab value 7.2 as a standalone number. A plain substring check also
+    # matched timestamp digits such as "17.234", which made the test flaky.
+    assert not CLINICAL_VALUE.search(dumped)
     assert "obs-test-0001" not in dumped
     assert audit_store.records[0].entry.patient_pseudonym is not None
 
@@ -69,5 +75,5 @@ async def test_audit_records_hold_no_clear_patient_id_or_payload(
 def test_audit_store_exposes_no_mutation() -> None:
     store = InMemoryAuditStore()
     public = {name for name in dir(store) if not name.startswith("_")}
-    assert public == {"append", "records"}
+    assert public == {"append", "records", "scan"}
     assert isinstance(store.records, tuple)

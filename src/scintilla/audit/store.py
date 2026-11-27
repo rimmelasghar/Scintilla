@@ -14,6 +14,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+from collections.abc import AsyncIterator
 from datetime import datetime
 from enum import StrEnum
 from typing import Protocol
@@ -84,15 +85,36 @@ def chain_hash(prev_hash: str, entry: AuditEntry) -> str:
     return hashlib.sha256(prev_hash.encode() + canonical(entry)).hexdigest()
 
 
+class ChainVerifier:
+    """Streaming verifier: feed records in sequence order, then read ``ok``."""
+
+    def __init__(self) -> None:
+        self.prev = GENESIS_HASH
+        self.count = 0
+        self.first_bad_sequence: int | None = None
+
+    @property
+    def ok(self) -> bool:
+        return self.first_bad_sequence is None
+
+    def feed(self, record: AuditRecord) -> bool:
+        if not self.ok:
+            return False
+        if (
+            record.sequence != self.count
+            or record.prev_hash != self.prev
+            or chain_hash(self.prev, record.entry) != record.hash
+        ):
+            self.first_bad_sequence = self.count
+            return False
+        self.prev = record.hash
+        self.count += 1
+        return True
+
+
 def verify_chain(records: list[AuditRecord]) -> bool:
-    prev = GENESIS_HASH
-    for expected_seq, record in enumerate(records):
-        if record.sequence != expected_seq or record.prev_hash != prev:
-            return False
-        if chain_hash(prev, record.entry) != record.hash:
-            return False
-        prev = record.hash
-    return True
+    verifier = ChainVerifier()
+    return all(verifier.feed(r) for r in records)
 
 
 class InMemoryAuditStore:
@@ -117,3 +139,7 @@ class InMemoryAuditStore:
     @property
     def records(self) -> tuple[AuditRecord, ...]:
         return tuple(self._records)
+
+    async def scan(self, *, batch: int = 1000) -> AsyncIterator[AuditRecord]:
+        for record in tuple(self._records):
+            yield record
