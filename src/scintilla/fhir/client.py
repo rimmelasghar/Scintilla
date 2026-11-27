@@ -6,8 +6,8 @@ Hardening (ARCHITECTURE.md §6.7, AGENTS.md rules 6, 13, 14):
 - pagination links followed only when they stay on the configured origin and path
 - redirects disabled, explicit timeouts, TLS verification always on
 - page, resource and byte caps on every search
-- the client's bearer token is never forwarded; v0.1 sends no credentials
-  (dev stack only); service credentials arrive with a later slice
+- the client's bearer token is never forwarded; only Scintilla's own
+  service token (fhir/auth.py) is sent, when configured
 """
 
 from __future__ import annotations
@@ -25,6 +25,7 @@ import httpx
 
 from scintilla.config import FhirSettings, url_origin
 from scintilla.errors import UpstreamError
+from scintilla.fhir.auth import ServiceTokenProvider
 
 logger = logging.getLogger(__name__)
 
@@ -61,8 +62,10 @@ class FhirClient:
         settings: FhirSettings,
         *,
         transport: httpx.AsyncBaseTransport | None = None,
+        credentials: ServiceTokenProvider | None = None,
     ) -> None:
         self._settings = settings
+        self._credentials = credentials
         base = str(settings.base_url).rstrip("/")
         self._base = base
         self._origin = url_origin(base)
@@ -80,6 +83,13 @@ class FhirClient:
 
     async def aclose(self) -> None:
         await self._http.aclose()
+        if self._credentials is not None:
+            await self._credentials.aclose()
+
+    async def _auth_headers(self) -> dict[str, str]:
+        if self._credentials is None:
+            return {}
+        return {"Authorization": f"Bearer {await self._credentials.token()}"}
 
     async def search(
         self,
@@ -152,9 +162,16 @@ class FhirClient:
         for attempt in range(_MAX_ATTEMPTS):
             try:
                 async with self._http.stream(
-                    "GET", url, params=list(params) if params is not None else None
+                    "GET",
+                    url,
+                    params=list(params) if params is not None else None,
+                    headers=await self._auth_headers(),
                 ) as resp:
-                    if resp.status_code in _RETRY_STATUS:
+                    if resp.status_code == 401 and self._credentials is not None:
+                        # Expired or revoked service token: fetch a new one, retry once.
+                        self._credentials.invalidate()
+                        last_exc = UpstreamError()
+                    elif resp.status_code in _RETRY_STATUS:
                         last_exc = UpstreamError()
                     elif resp.status_code != 200:
                         logger.warning("fhir search failed", extra={"status": resp.status_code})

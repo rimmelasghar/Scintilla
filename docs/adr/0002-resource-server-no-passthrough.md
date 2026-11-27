@@ -9,6 +9,6 @@ MCP clients present OAuth bearer tokens. Forwarding them to the FHIR server woul
 Scintilla validates tokens and never issues or forwards them. Validation covers the JWKS signature, `iss`, `aud` (must equal `SCINTILLA_PUBLIC_URL`), expiry and the required scope, with asymmetric algorithms only. Outbound FHIR calls use Scintilla's own service credentials. Roles, purposes and the practitioner id come only from verified claims.
 
 ## Consequences
-- v0.1 has no service-credential flow yet. It sends no credentials and works against the dev stack only. Non-dev settings require `FHIR__CLIENT_ID` and `FHIR__CLIENT_SECRET`, and startup is refused outside dev anyway (ADR-0004).
+- Service credentials use the OAuth 2.0 client credentials grant with HTTP Basic client authentication (`fhir/auth.py`). Tokens are cached until 30 s before expiry and refreshed once on a 401. Outside dev, `FHIR__AUTH_MODE=client_credentials` and an https `FHIR__TOKEN_URL` are required. SMART Backend Services (`private_key_jwt`) can be added later.
 - A test checks that no outbound FHIR request carries an `Authorization` header or the client token.
 - Dev static-token mode is refused outside `ENV=dev` in two places: the settings validator and `build_verifier`.

@@ -17,6 +17,7 @@ from scintilla.auth.verifier import build_verifier
 from scintilla.config import Settings
 from scintilla.context import current_state
 from scintilla.deid.pseudonymize import Pseudonymizer
+from scintilla.fhir.auth import ServiceTokenProvider
 from scintilla.fhir.client import FhirClient
 from scintilla.health import register_health_routes
 from scintilla.logs import harden_third_party_loggers
@@ -77,7 +78,12 @@ def create_app(
         raise ValueError("deid.hmac_key is required")
 
     harden_third_party_loggers()
-    fhir = FhirClient(settings.fhir, transport=fhir_transport)
+    credentials = (
+        ServiceTokenProvider(settings.fhir, transport=fhir_transport)
+        if settings.fhir.auth_mode == "client_credentials"
+        else None
+    )
+    fhir = FhirClient(settings.fhir, transport=fhir_transport, credentials=credentials)
     deps = AppDeps(
         fhir=fhir,
         pseudonymizer=Pseudonymizer(hmac_key, settings.deid.key_version),
