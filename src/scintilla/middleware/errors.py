@@ -8,6 +8,7 @@ arguments, so Scintilla uses this replacement (AGENTS.md rule 3, §4 Errors).
 from __future__ import annotations
 
 import logging
+import uuid
 from typing import Any
 
 import mcp_types as mt
@@ -16,7 +17,7 @@ from fastmcp.server.middleware import CallNext, Middleware, MiddlewareContext
 from fastmcp.server.middleware.rate_limiting import RateLimitError
 from fastmcp.tools.base import ToolResult
 
-from scintilla.context import current_state
+from scintilla.context import RequestState, reset_state, set_state
 from scintilla.errors import ScintillaError
 from scintilla.policy.models import ReasonCode
 
@@ -42,12 +43,15 @@ class ErrorMaskingMiddleware(Middleware):
         context: MiddlewareContext[mt.CallToolRequestParams],
         call_next: CallNext[mt.CallToolRequestParams, ToolResult],
     ) -> ToolResult:
+        # The correlation id is created here, outermost, so it is still known when
+        # an error reaches this handler; inner middleware reuses this state.
+        state = RequestState(correlation_id=uuid.uuid4().hex, tool_name=context.message.name)
+        handle = set_state(state)
         try:
             return await call_next(context)
         except Exception as exc:  # noqa: BLE001 - every error is masked here
             reason = reason_for(exc)
-            state = current_state()
-            correlation_id = state.correlation_id if state is not None else "none"
+            correlation_id = state.correlation_id
             log: dict[str, Any] = {
                 "tool": context.message.name,
                 "reason": reason.value,
@@ -56,3 +60,5 @@ class ErrorMaskingMiddleware(Middleware):
             }
             logger.info("tool call failed", extra=log)
             raise ToolError(f"{reason.value} (correlation_id={correlation_id})") from None
+        finally:
+            reset_state(handle)

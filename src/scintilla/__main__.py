@@ -37,7 +37,16 @@ def main() -> int:
         return 2
 
     mcp, _ = create_app(settings, audit_store=store)
-    mcp.run(transport="http", host=settings.host, port=settings.port)
+    # FastMCP 4.2.6 defaults Host/Origin protection to off; Scintilla always runs
+    # it in strict mode (ARCHITECTURE.md §4.3, DNS-rebinding protection).
+    mcp.run(
+        transport="http",
+        host=settings.host,
+        port=settings.port,
+        host_origin_protection=True,
+        allowed_hosts=settings.host_allowlist,
+        allowed_origins=settings.allowed_origins,
+    )
     return 0
 
 

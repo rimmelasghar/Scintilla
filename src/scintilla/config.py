@@ -46,6 +46,8 @@ class AuthSettings(BaseModel):
     role_mapping: dict[str, str] = Field(default_factory=dict)
     # Dev-only static token mode. Refused outside ENV=dev (see Settings validator).
     dev_static_token: SecretStr | None = None
+    # FHIR Practitioner id carried by the dev static token (care-relationship checks).
+    dev_practitioner_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9\-.]{1,64}$")
 
 
 class FhirSettings(BaseModel):
@@ -136,6 +138,10 @@ class Settings(BaseSettings):
     env: Environment = Environment.DEV
     public_url: HttpUrl = HttpUrl("http://127.0.0.1:8000/mcp")
     host: str = "127.0.0.1"
+    # Extra Host header values accepted besides public_url's host (DNS-rebinding guard).
+    allowed_hosts: list[str] = Field(default_factory=list)
+    # Browser origins accepted besides same-origin. Empty means none.
+    allowed_origins: list[str] = Field(default_factory=list)
     port: int = Field(default=8000, ge=1, le=65535)
     enable_dev_cql: bool = False
 
@@ -184,6 +190,12 @@ class Settings(BaseSettings):
             # Messages name settings only, never their values.
             raise ValueError("unsafe configuration: " + "; ".join(problems))
         return self
+
+    @property
+    def host_allowlist(self) -> list[str]:
+        public = urlsplit(str(self.public_url))
+        hosts = [public.netloc, public.hostname or ""]
+        return sorted({h for h in [*hosts, *self.allowed_hosts] if h})
 
     @property
     def fhir_origin(self) -> tuple[str, str, int]:

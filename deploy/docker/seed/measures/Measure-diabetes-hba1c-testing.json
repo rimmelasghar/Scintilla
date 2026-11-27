@@ -31,7 +31,8 @@
           "criteria": {
             "language": "text/cql-identifier",
             "expression": "Initial Population"
-          }
+          },
+          "id": "initial-population"
         },
         {
           "code": {
@@ -45,7 +46,8 @@
           "criteria": {
             "language": "text/cql-identifier",
             "expression": "Denominator"
-          }
+          },
+          "id": "denominator"
         },
         {
           "code": {
@@ -59,9 +61,11 @@
           "criteria": {
             "language": "text/cql-identifier",
             "expression": "Numerator"
-          }
+          },
+          "id": "numerator"
         }
-      ]
+      ],
+      "id": "group-1"
     }
   ]
 }

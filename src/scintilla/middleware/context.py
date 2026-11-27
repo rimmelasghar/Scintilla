@@ -13,7 +13,7 @@ from fastmcp.tools.base import ToolResult
 
 from scintilla.auth.principal import principal_from_claims
 from scintilla.config import AuthSettings
-from scintilla.context import RequestState, reset_state, set_state
+from scintilla.context import RequestState, current_state, reset_state, set_state
 
 
 class RequestContextMiddleware(Middleware):
@@ -30,7 +30,13 @@ class RequestContextMiddleware(Middleware):
         context: MiddlewareContext[mt.CallToolRequestParams],
         call_next: CallNext[mt.CallToolRequestParams, ToolResult],
     ) -> ToolResult:
-        state = RequestState(correlation_id=uuid.uuid4().hex, tool_name=context.message.name)
+        # Reuse the state the error middleware opened (same correlation id); open one
+        # if this middleware runs alone, e.g. in a focused test.
+        existing = current_state()
+        state = existing or RequestState(
+            correlation_id=uuid.uuid4().hex, tool_name=context.message.name
+        )
+        state.principal = None
         token = self._token_source()
         if token is not None:
             # Claims come from a token FastMCP has already verified.
@@ -40,6 +46,8 @@ class RequestContextMiddleware(Middleware):
                 claims=token.claims,
                 auth=self._auth,
             )
+        if existing is not None:
+            return await call_next(context)
         handle = set_state(state)
         try:
             return await call_next(context)

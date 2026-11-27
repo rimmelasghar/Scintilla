@@ -58,14 +58,30 @@ AI client (Claude, agents, vendor apps)
 
 🚧 Early development. Not for use with real patient data yet. Development and demos use synthetic data generated with [Synthea](https://github.com/synthetichealth/synthea).
 
+## Quickstart (synthetic data only)
+
+```bash
+uv sync
+docker compose -f deploy/docker/compose.dev.yml up -d --build   # HAPI + Postgres + Redis + seed + Scintilla
+curl http://127.0.0.1:8000/readyz
+```
+
+The dev stack listens on `127.0.0.1` only. It runs Scintilla with a dev static token (`dev-only-static-token-0001`) and loads fake patients from `deploy/docker/seed/`. Configuration is documented in [`.env.example`](.env.example) and the tools in [`docs/tools.md`](docs/tools.md).
+
+```bash
+uv run ruff check . && uv run mypy src
+uv run pytest tests/unit tests/security    # fast suite
+uv run pytest tests/integration            # needs the dev stack
+```
+
 ## Roadmap
 
-- [ ] MCP server with core read tools over FHIR R4
-- [ ] Local dev stack: HAPI FHIR + Postgres + Synthea data (Docker Compose)
-- [ ] Audit log and role-based access
-- [ ] De-identification layer
-- [ ] HL7 Italia / FSE 2.0 profile support
-- [ ] CQL engine integration and a first quality indicator
+- [x] MCP server with core read tools over FHIR R4
+- [x] Local dev stack: HAPI FHIR + Postgres + Redis + synthetic seed data (Docker Compose)
+- [x] Audit log (append-only, hash-chained, FHIR AuditEvent export) and role-based access
+- [x] De-identification layer (allowlisted projection, keyed pseudonyms, small-cell suppression)
+- [ ] HL7 Italia / FSE 2.0 profile support (FSE consent and opposition semantics)
+- [x] CQL engine integration and a first quality indicator (dev sample, not clinically validated)
 - [ ] Deployment guide (on-prem / EU cloud) and GDPR documentation (DPIA template)
 
 ## Disclaimer
