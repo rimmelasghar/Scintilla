@@ -42,12 +42,9 @@ class ServiceTokenProvider:
         self._client_id = settings.client_id
         self._client_secret = settings.client_secret
         self._scope = settings.scope
-        self._http = httpx.AsyncClient(
-            timeout=httpx.Timeout(settings.read_timeout_s, connect=settings.connect_timeout_s),
-            follow_redirects=False,
-            verify=True,
-            transport=transport,
-        )
+        self._settings = settings
+        self._transport = transport
+        self._client: httpx.AsyncClient | None = None
         self._token: SecretStr | None = None
         self._expires_at = 0.0
         self._lock = asyncio.Lock()
@@ -55,8 +52,23 @@ class ServiceTokenProvider:
     def __repr__(self) -> str:
         return "ServiceTokenProvider(token=**********)"
 
+    @property
+    def _http(self) -> httpx.AsyncClient:
+        if self._client is None or self._client.is_closed:
+            self._client = httpx.AsyncClient(
+                timeout=httpx.Timeout(
+                    self._settings.read_timeout_s, connect=self._settings.connect_timeout_s
+                ),
+                follow_redirects=False,
+                verify=True,
+                transport=self._transport,
+            )
+        return self._client
+
     async def aclose(self) -> None:
-        await self._http.aclose()
+        if self._client is not None:
+            await self._client.aclose()
+            self._client = None
 
     def invalidate(self) -> None:
         self._token = None

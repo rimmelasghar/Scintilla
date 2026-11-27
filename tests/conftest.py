@@ -153,25 +153,31 @@ def lab_args(**overrides: Any) -> dict[str, Any]:
     return args
 
 
+def bundle_route(body: dict[str, Any]) -> Any:
+    """A fresh Response per request; a shared one has its body consumed after one read."""
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=body)
+
+    return respond
+
+
 def mock_allowing_fhir(mock: respx.MockRouter) -> None:
     """CareTeam membership found, no deny consents, observations from the fixture."""
     mock.get("/CareTeam").mock(
-        return_value=httpx.Response(
-            200,
-            json={
+        side_effect=bundle_route(
+            {
                 "resourceType": "Bundle",
                 "entry": [{"resource": {"resourceType": "CareTeam", "id": "ct-test-1"}}],
-            },
+            }
         )
     )
-    mock.get("/Consent").mock(
-        return_value=httpx.Response(200, json={"resourceType": "Bundle", "entry": []})
-    )
+    mock.get("/Consent").mock(side_effect=bundle_route({"resourceType": "Bundle", "entry": []}))
     mock.get("/Observation").mock(
-        return_value=httpx.Response(200, json=load_fixture("observations_injection.json"))
+        side_effect=bundle_route(load_fixture("observations_injection.json"))
     )
     for resource_type, bundle in load_fixture("clinical_bundles.json").items():
-        mock.get(f"/{resource_type}").mock(return_value=httpx.Response(200, json=bundle))
+        mock.get(f"/{resource_type}").mock(side_effect=bundle_route(bundle))
 
 
 CODICE_FISCALE = "TSTRSS80A01H501X"  # TST prefix; real check char would be D

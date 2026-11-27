@@ -25,10 +25,28 @@ async def test_middleware_order(settings: Settings) -> None:
         ErrorMaskingMiddleware,
         RequestContextMiddleware,
         AuditMiddleware,  # outside rate limiting and authorization: denials are audited
-        RateLimitingMiddleware,
+        RateLimitingMiddleware,  # in-process: dev only, no redis.url
         AuthorizationMiddleware,
         ResponseLimitingMiddleware,
     ]
+
+
+async def test_redis_limiter_takes_the_same_slot(settings: Settings) -> None:
+    from scintilla.app import create_app
+    from scintilla.middleware.rate_limit import RedisRateLimitMiddleware
+
+    class NullRedis:
+        async def eval(self, script: str, numkeys: int, *args: str) -> int:
+            return 1
+
+    _, deps = create_app(settings, audit_store=InMemoryAuditStore(), redis=NullRedis())
+    try:
+        chain = [type(m) for m in build_middleware(settings, deps)]
+    finally:
+        await deps.fhir.aclose()
+    assert chain.index(RedisRateLimitMiddleware) == 3
+    assert chain.index(AuditMiddleware) < chain.index(RedisRateLimitMiddleware)
+    assert chain.index(RedisRateLimitMiddleware) < chain.index(AuthorizationMiddleware)
 
 
 async def test_tool_refuses_to_run_without_allow_decision(settings: Settings) -> None:

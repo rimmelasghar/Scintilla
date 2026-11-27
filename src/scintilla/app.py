@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 from collections.abc import AsyncIterator, Mapping
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
@@ -11,6 +12,7 @@ from fastmcp import FastMCP
 from fastmcp.server.middleware import Middleware, MiddlewareContext
 from fastmcp.server.middleware.rate_limiting import RateLimitingMiddleware
 from fastmcp.server.middleware.response_limiting import ResponseLimitingMiddleware
+from redis.asyncio import Redis
 
 from scintilla.audit.store import AuditStore
 from scintilla.auth.verifier import build_verifier
@@ -25,6 +27,7 @@ from scintilla.middleware.audit import AuditMiddleware
 from scintilla.middleware.authorization import AuthorizationMiddleware
 from scintilla.middleware.context import RequestContextMiddleware
 from scintilla.middleware.errors import ErrorMaskingMiddleware
+from scintilla.middleware.rate_limit import RedisRateLimitMiddleware, ScriptRunner
 from scintilla.policy.engine import PolicyEngine, RuleBasedPolicy
 from scintilla.policy.rules import CareTeamRelationship, FhirConsentChecker
 from scintilla.registry import ToolSpec
@@ -41,6 +44,8 @@ class AppDeps:
     policy: PolicyEngine
     audit_store: AuditStore
     specs: Mapping[str, ToolSpec]
+    redis: ScriptRunner | None = None
+    rate_limit_key: bytes = b""
 
 
 def _rate_limit_key(context: MiddlewareContext) -> str:
@@ -50,20 +55,44 @@ def _rate_limit_key(context: MiddlewareContext) -> str:
     return "anonymous"
 
 
+def build_rate_limiter(settings: Settings, deps: AppDeps) -> Middleware:
+    """Redis-backed when configured (required outside dev); in-process in dev (ADR-0008)."""
+    limits = settings.limits
+    if deps.redis is not None:
+        return RedisRateLimitMiddleware(
+            deps.redis,
+            rate_per_second=limits.requests_per_second,
+            burst=limits.burst,
+            key_secret=deps.rate_limit_key,
+        )
+    return RateLimitingMiddleware(
+        max_requests_per_second=limits.requests_per_second,
+        burst_capacity=limits.burst,
+        get_client_id=_rate_limit_key,
+    )
+
+
 def build_middleware(settings: Settings, deps: AppDeps) -> list[Middleware]:
     """The order is a security property and covered by a test. Outermost first."""
     return [
         ErrorMaskingMiddleware(),  # opaque errors, PHI-free logs
         RequestContextMiddleware(settings.auth),  # correlation id + verified principal
         AuditMiddleware(deps.audit_store, deps.specs, deps.pseudonymizer),  # fail closed
-        RateLimitingMiddleware(  # per principal; in-process until the Redis ADR
-            max_requests_per_second=settings.limits.requests_per_second,
-            burst_capacity=settings.limits.burst,
-            get_client_id=_rate_limit_key,
-        ),
+        build_rate_limiter(settings, deps),  # per principal, fails closed
         AuthorizationMiddleware(deps.policy, deps.specs),  # deny by default
         ResponseLimitingMiddleware(max_size=settings.limits.max_response_bytes),
     ]
+
+
+def _redis_client(settings: Settings) -> ScriptRunner | None:
+    if settings.redis.url is None:
+        return None
+    client: ScriptRunner = Redis.from_url(
+        settings.redis.url.get_secret_value(),
+        socket_timeout=settings.redis.socket_timeout_s,
+        socket_connect_timeout=settings.redis.socket_timeout_s,
+    )
+    return client
 
 
 def create_app(
@@ -72,6 +101,7 @@ def create_app(
     audit_store: AuditStore,
     policy: PolicyEngine | None = None,
     fhir_transport: httpx.AsyncBaseTransport | None = None,
+    redis: ScriptRunner | None = None,
 ) -> tuple[FastMCP, AppDeps]:
     hmac_key = settings.deid.hmac_key
     if hmac_key is None:  # Settings already enforces this; keeps mypy and readers sure
@@ -91,6 +121,12 @@ def create_app(
         or RuleBasedPolicy(care=CareTeamRelationship(fhir), consent=FhirConsentChecker(fhir)),
         audit_store=audit_store,
         specs=all_specs(),
+        redis=redis if redis is not None else _redis_client(settings),
+        # Derived from the HMAC key so rate-limit keys can't be linked to subjects
+        # by anyone reading Redis.
+        rate_limit_key=hashlib.sha256(
+            b"rate-limit\x00" + hmac_key.get_secret_value().encode()
+        ).digest(),
     )
 
     @asynccontextmanager
@@ -99,9 +135,10 @@ def create_app(
             yield
         finally:
             await fhir.aclose()
-            closer = getattr(audit_store, "aclose", None)
-            if closer is not None:
-                await closer()
+            for resource in (audit_store, deps.redis):
+                closer = getattr(resource, "aclose", None)
+                if closer is not None:
+                    await closer()
 
     mcp: FastMCP = FastMCP(
         name="scintilla",

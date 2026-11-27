@@ -42,6 +42,7 @@ class ReasonCode(StrEnum):
     POLICY_DENY_ALL = "policy_deny_all"
     AUDIT_UNAVAILABLE = "audit_unavailable"
     RATE_LIMITED = "rate_limited"
+    LIMITER_UNAVAILABLE = "limiter_unavailable"
     UPSTREAM_ERROR = "upstream_error"
     INTERNAL_ERROR = "internal_error"
 

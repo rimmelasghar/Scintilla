@@ -1,6 +1,6 @@
 # ADR-0006: In-process rate limiting until a Redis-backed limiter
 
-Status: Accepted (temporary) · Date: 2026-11-27
+Status: Superseded by ADR-0008 · Date: 2026-11-27
 
 ## Context
 ARCHITECTURE.md §4.3 requires horizontal scaling, with shared counters in Redis. FastMCP 4.2.6's `RateLimitingMiddleware` keeps its token buckets in process memory.

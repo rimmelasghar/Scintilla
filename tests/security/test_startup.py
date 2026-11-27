@@ -9,7 +9,13 @@ from pydantic import SecretStr, ValidationError
 
 from scintilla.__main__ import main
 from scintilla.auth.verifier import UnsafeAuthConfigError, build_verifier
-from scintilla.config import AuthSettings, DbSettings, Environment, FhirSettings
+from scintilla.config import (
+    AuthSettings,
+    DbSettings,
+    Environment,
+    FhirSettings,
+    RedisSettings,
+)
 from tests.conftest import make_settings
 
 
@@ -26,6 +32,7 @@ def prod_overrides(**auth_overrides: Any) -> dict[str, Any]:
         "auth": AuthSettings(**auth),
         "fhir": prod_fhir(),
         "db": DbSettings(url=SecretStr("postgresql://app@db.test.invalid/scintilla")),
+        "redis": RedisSettings(url=SecretStr("rediss://redis.test.invalid:6380/0")),
     }
 
 
@@ -123,6 +130,13 @@ def test_missing_db_refused_in_prod() -> None:
     overrides = prod_overrides()
     overrides["db"] = DbSettings()
     with pytest.raises(ValidationError, match=r"db.url"):
+        make_settings(**overrides)
+
+
+def test_missing_redis_refused_in_prod() -> None:
+    overrides = prod_overrides()
+    overrides["redis"] = RedisSettings()
+    with pytest.raises(ValidationError, match="redis"):
         make_settings(**overrides)
 
 
