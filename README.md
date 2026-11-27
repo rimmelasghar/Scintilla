@@ -1,2 +1,68 @@
 # Scintilla
-AI-ready, compliant access to Italian health data.
+
+**AI-ready, compliant access to Italian health data.**
+
+Scintilla is an MCP (Model Context Protocol) gateway that lets AI assistants and agents work safely with clinical data stored in HL7® FHIR® servers. It is built for the Italian healthcare system first: FSE 2.0, HL7 Italia profiles and on-premise deployment.
+
+> *Scintilla* is Italian for "spark": a small spark from the fire.
+
+---
+
+## Why
+
+Italy is moving its health data onto FHIR. FHIR is the standard for the national Electronic Health Record (Fascicolo Sanitario Elettronico 2.0) and is now required in new public health tenders. Hospitals, regions and software vendors want to put AI on top of that data, but:
+
+- generic FHIR MCP servers expose raw CRUD operations built around US profiles
+- patient data can't leave the hospital or the EU
+- every AI access to health data has to be controlled, logged and explainable
+
+Scintilla sits between the AI and the data and handles those three things.
+
+## What it does
+
+- **MCP server over any FHIR R4 endpoint**: HAPI FHIR, Medplum, Azure Health Data Services and others
+- **Italian context**: support for HL7 Italia / FSE 2.0 profiles and Italian coding systems
+- **Domain tools, not just CRUD**: patient summaries, lab histories, care-pathway (PDTA) status
+- **Quality indicators**: computable measures (e.g. PNE-style indicators) evaluated with HL7 CQL (Clinical Quality Language) instead of LLM guesswork
+- **Policy and audit layer**: role-based access, consent checks, de-identification before data reaches the model, and a full audit log of every AI query
+- **Deploy where the data lives**: on-premise or EU-hosted; no patient data sent to third parties by default
+
+## Architecture
+
+```
+AI client (Claude, agents, vendor apps)
+        │  MCP
+        ▼
+┌─────────────────────────────┐
+│        Scintilla            │
+│  ├─ MCP tools               │
+│  ├─ Policy & consent        │
+│  ├─ De-identification       │
+│  └─ Audit log               │
+└──────┬───────────────┬──────┘
+       │ FHIR REST     │ CQL
+       ▼               ▼
+   FHIR server     CQL engine
+```
+
+## Status
+
+🚧 Early development. Not for use with real patient data yet. Development and demos use synthetic data generated with [Synthea](https://github.com/synthetichealth/synthea).
+
+## Roadmap
+
+- [ ] MCP server with core read tools over FHIR R4
+- [ ] Local dev stack: HAPI FHIR + Postgres + Synthea data (Docker Compose)
+- [ ] Audit log and role-based access
+- [ ] De-identification layer
+- [ ] HL7 Italia / FSE 2.0 profile support
+- [ ] CQL engine integration and a first quality indicator
+- [ ] Deployment guide (on-prem / EU cloud) and GDPR documentation (DPIA template)
+
+## Disclaimer
+
+Scintilla is not a medical device and is not intended for diagnosis or treatment decisions. HL7® and FHIR® are registered trademarks of Health Level Seven International.
+
+## License
+
+TBD
