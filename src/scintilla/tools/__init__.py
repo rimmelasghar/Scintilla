@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from scintilla.registry import ToolSpec
-from scintilla.tools import conditions, encounters, medications, observations, patient
+from scintilla.tools import conditions, encounters, medications, observations, patient, quality
 
 
 def all_specs() -> dict[str, ToolSpec]:
@@ -15,6 +15,8 @@ def all_specs() -> dict[str, ToolSpec]:
         conditions.SPEC,
         medications.SPEC,
         encounters.SPEC,
+        quality.LIST_SPEC,
+        quality.EVALUATE_SPEC,
     ):
         if spec.name in specs:
             raise ValueError(f"duplicate tool name: {spec.name}")

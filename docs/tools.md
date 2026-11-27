@@ -140,3 +140,52 @@ Scope, purposes and the patient-scope rule are the same as `get_lab_history`.
 - `start` / `end`
 
 **Deliberately not returned:** reason text, diagnoses, participants, locations, service provider, discharge details.
+
+## `list_quality_measures`
+
+**Purpose:** lists the measures approved to run on this server.
+
+| | |
+|---|---|
+| Scope | `scintilla.aggregate` (and the base `scintilla.read`) |
+| Purposes | `QUALITY`, `RESEARCH`, `TREAT`; output is always `AGGREGATE_ONLY` |
+| Patient-scoped | no |
+
+**Output:** `measures[]`, each with `id`, `version`, `title_it`, `title_en` and `description`. The tool makes no FHIR calls.
+
+**Deliberately not returned:** CQL source, measure logic, patient data.
+
+## `evaluate_quality_measure`
+
+**Purpose:** computes one approved measure for a period, using the CQL engine's `$evaluate-measure` with `reportType=population`.
+
+**Inputs:**
+- `measure_id`: must be in the registry
+- `period_start` / `period_end`: 2000-01-01 or later, at most 3 years apart, not in the future
+- `organization_id`: optional; passed as `subject=Organization/{id}` if the engine supports it
+- `purpose_of_use`
+
+**Before it evaluates:**
+- an unknown `measure_id` fails with `unknown_measure`, and no engine call is made
+- the engine's `Library` must hash to the registry's `library_sha256`; otherwise the call fails with `measure_integrity` and nothing is evaluated
+
+**Output:**
+- `populations[]`: FHIR population code, count and `suppressed` flag
+- `score`, `score_suppressed`
+- `small_cell_threshold`
+- `provenance`
+
+Counts between 1 and k−1 are suppressed (k is `SCINTILLA_DEID__SMALL_CELL_THRESHOLD`, default 10), and so is any score derived from a suppressed count. Zero counts are shown.
+
+**Deliberately not returned:** patient lists, `evaluatedResource`, subject-level reports, contained resources, narrative. The tool can't run arbitrary CQL.
+
+### Measure registry
+
+`src/scintilla/cql/approved_measures.json` (or `SCINTILLA_CQL__REGISTRY_PATH`) lists the approved measures. Each entry has:
+- `id`, `version`
+- `measure_url`
+- `library_url`, `library_version`
+- `library_sha256`: hash of the CQL source bytes
+- `reviewer`, `approved_on`
+
+The packaged entry `diabetes-hba1c-testing` is a **dev sample that has not been clinically validated**. Its Library and Measure live in `deploy/docker/seed/measures/`.

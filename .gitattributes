@@ -1,0 +1,2 @@
+# CQL sources are hashed byte-for-byte in the measure registry; keep LF everywhere.
+*.cql text eol=lf

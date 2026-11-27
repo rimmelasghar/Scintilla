@@ -1,0 +1,15 @@
+[
+  {
+    "id": "diabetes-hba1c-testing",
+    "version": "0.1.0",
+    "title_it": "Diabetici di tipo 2 con almeno un esame HbA1c nel periodo",
+    "title_en": "Type 2 diabetes patients with at least one HbA1c test in the period",
+    "description": "DEV SAMPLE, not clinically validated. Proportion measure over the dev stack used to exercise the approved-registry pipeline.",
+    "measure_url": "http://scintilla.dev/fhir/Measure/diabetes-hba1c-testing",
+    "library_url": "http://scintilla.dev/fhir/Library/ScintillaDiabetesHbA1cTesting",
+    "library_version": "0.1.0",
+    "library_sha256": "d1d62ae4f354471b4518c3bf880f07801773c8b0aa6c22f920efc885798723f4",
+    "reviewer": "dev-sample (not clinically reviewed)",
+    "approved_on": "2026-11-27"
+  }
+]

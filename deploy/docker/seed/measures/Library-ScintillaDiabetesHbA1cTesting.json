@@ -1,0 +1,22 @@
+{
+  "resourceType": "Library",
+  "id": "ScintillaDiabetesHbA1cTesting",
+  "url": "http://scintilla.dev/fhir/Library/ScintillaDiabetesHbA1cTesting",
+  "version": "0.1.0",
+  "name": "ScintillaDiabetesHbA1cTesting",
+  "status": "active",
+  "type": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/library-type",
+        "code": "logic-library"
+      }
+    ]
+  },
+  "content": [
+    {
+      "contentType": "text/cql",
+      "data": "bGlicmFyeSBTY2ludGlsbGFEaWFiZXRlc0hiQTFjVGVzdGluZyB2ZXJzaW9uICcwLjEuMCcKCi8vIERFViBTQU1QTEUsIG5vdCBjbGluaWNhbGx5IHZhbGlkYXRlZC4gUHJvcG9ydGlvbiBvZiBwYXRpZW50cyB3aXRoIHR5cGUgMgovLyBkaWFiZXRlcyB3aG8gaGFkIGF0IGxlYXN0IG9uZSBIYkExYyByZXN1bHQgZHVyaW5nIHRoZSBtZWFzdXJlbWVudCBwZXJpb2QuCi8vIFVzZWQgdG8gZXhlcmNpc2UgdGhlIGFwcHJvdmVkLXJlZ2lzdHJ5IHBpcGVsaW5lIGFnYWluc3QgdGhlIGRldiBzdGFjayBvbmx5LgoKdXNpbmcgRkhJUiB2ZXJzaW9uICc0LjAuMScKCmluY2x1ZGUgRkhJUkhlbHBlcnMgdmVyc2lvbiAnNC4wLjEnIGNhbGxlZCBGSElSSGVscGVycwoKY29kZXN5c3RlbSAiTE9JTkMiOiAnaHR0cDovL2xvaW5jLm9yZycKY29kZXN5c3RlbSAiU05PTUVEQ1QiOiAnaHR0cDovL3Nub21lZC5pbmZvL3NjdCcKCmNvZGUgIkRpYWJldGVzIG1lbGxpdHVzIHR5cGUgMiI6ICc0NDA1NDAwNicgZnJvbSAiU05PTUVEQ1QiCmNvZGUgIkhlbW9nbG9iaW4gQTFjIjogJzQ1NDgtNCcgZnJvbSAiTE9JTkMiCgpwYXJhbWV0ZXIgIk1lYXN1cmVtZW50IFBlcmlvZCIgSW50ZXJ2YWw8RGF0ZVRpbWU+Cgpjb250ZXh0IFBhdGllbnQKCmRlZmluZSAiSW5pdGlhbCBQb3B1bGF0aW9uIjoKICBleGlzdHMgKFtDb25kaXRpb246ICJEaWFiZXRlcyBtZWxsaXR1cyB0eXBlIDIiXSkKCmRlZmluZSAiRGVub21pbmF0b3IiOgogICJJbml0aWFsIFBvcHVsYXRpb24iCgpkZWZpbmUgIk51bWVyYXRvciI6CiAgZXhpc3RzICgKICAgIFtPYnNlcnZhdGlvbjogIkhlbW9nbG9iaW4gQTFjIl0gTwogICAgICB3aGVyZSBGSElSSGVscGVycy5Ub0RhdGVUaW1lKE8uZWZmZWN0aXZlIGFzIEZISVIuZGF0ZVRpbWUpIGR1cmluZyAiTWVhc3VyZW1lbnQgUGVyaW9kIgogICkK"
+    }
+  ]
+}
