@@ -165,3 +165,13 @@ async def test_client_token_never_forwarded_to_fhir(app, fhir_mock: respx.MockRo
     for c in fhir_mock.calls:
         assert "authorization" not in {k.lower() for k in c.request.headers}
         assert "opaque-test-token" not in str(c.request.url)
+
+
+async def test_errors_carry_a_real_correlation_id(app, audit_store, fhir_mock) -> None:
+    import re
+
+    mcp, _ = app
+    result = await call(mcp, claims(roles=["idp-quality"]), "get_lab_history", lab_args())
+    match = re.search(r"correlation_id=([0-9a-f]{32})\)", result.content[0].text)
+    assert match is not None, result.content[0].text
+    assert match.group(1) == audit_store.records[-1].entry.correlation_id

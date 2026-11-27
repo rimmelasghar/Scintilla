@@ -1,0 +1,1560 @@
+{
+ "resourceType": "Bundle",
+ "type": "transaction",
+ "entry": [
+  {
+   "resource": {
+    "resourceType": "Practitioner",
+    "id": "dev-practitioner-001",
+    "name": [
+     {
+      "family": "MedicoTest",
+      "given": [
+       "Dev"
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Practitioner/dev-practitioner-001"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Organization",
+    "id": "dev-org-001",
+    "name": "Ospedale Test"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Organization/dev-org-001"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "dev-patient-001",
+    "identifier": [
+     {
+      "system": "http://hl7.it/sid/codiceFiscale",
+      "value": "TSTDEV80A01H501X"
+     }
+    ],
+    "name": [
+     {
+      "family": "PazienteTest1",
+      "given": [
+       "Dev"
+      ]
+     }
+    ],
+    "gender": "male",
+    "birthDate": "1980-01-01",
+    "managingOrganization": {
+     "reference": "Organization/dev-org-001"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/dev-patient-001"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "CareTeam",
+    "id": "ct-dev-patient-001",
+    "status": "active",
+    "subject": {
+     "reference": "Patient/dev-patient-001"
+    },
+    "participant": [
+     {
+      "member": {
+       "reference": "Practitioner/dev-practitioner-001"
+      }
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "CareTeam/ct-dev-patient-001"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-dev-patient-001-dm",
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "44054006"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/dev-patient-001"
+    },
+    "onsetDateTime": "2019-06-15"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Condition/cond-dev-patient-001-dm"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-dev-patient-001-htn",
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "38341003"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/dev-patient-001"
+    },
+    "onsetDateTime": "2018-02-01"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Condition/cond-dev-patient-001-htn"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "obs-dev-patient-001-hba1c-0",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "4548-4"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/dev-patient-001"
+    },
+    "effectiveDateTime": "2025-03-14",
+    "valueQuantity": {
+     "value": 7.2,
+     "unit": "%",
+     "system": "http://unitsofmeasure.org",
+     "code": "%"
+    },
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "code": "H"
+       }
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Observation/obs-dev-patient-001-hba1c-0"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "obs-dev-patient-001-hba1c-1",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "4548-4"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/dev-patient-001"
+    },
+    "effectiveDateTime": "2025-09-10",
+    "valueQuantity": {
+     "value": 6.9,
+     "unit": "%",
+     "system": "http://unitsofmeasure.org",
+     "code": "%"
+    },
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "code": "H"
+       }
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Observation/obs-dev-patient-001-hba1c-1"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "obs-dev-patient-001-hba1c-2",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "4548-4"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/dev-patient-001"
+    },
+    "effectiveDateTime": "2026-03-02",
+    "valueQuantity": {
+     "value": 6.6,
+     "unit": "%",
+     "system": "http://unitsofmeasure.org",
+     "code": "%"
+    },
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "code": "H"
+       }
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Observation/obs-dev-patient-001-hba1c-2"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "MedicationRequest",
+    "id": "medreq-dev-patient-001-1",
+    "status": "active",
+    "intent": "order",
+    "medicationCodeableConcept": {
+     "coding": [
+      {
+       "system": "http://www.whocc.no/atc",
+       "code": "A10BA02"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/dev-patient-001"
+    },
+    "authoredOn": "2024-05-10"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "MedicationRequest/medreq-dev-patient-001-1"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "AllergyIntolerance",
+    "id": "allergy-dev-patient-001-1",
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/allergyintolerance-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "criticality": "high",
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "91936005"
+      }
+     ]
+    },
+    "patient": {
+     "reference": "Patient/dev-patient-001"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "AllergyIntolerance/allergy-dev-patient-001-1"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "enc-dev-patient-001-1",
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "AMB"
+    },
+    "type": [
+     {
+      "coding": [
+       {
+        "system": "http://snomed.info/sct",
+        "code": "185349003"
+       }
+      ]
+     }
+    ],
+    "subject": {
+     "reference": "Patient/dev-patient-001"
+    },
+    "period": {
+     "start": "2025-09-01T10:00:00+02:00",
+     "end": "2025-09-01T10:30:00+02:00"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Encounter/enc-dev-patient-001-1"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "dev-patient-002",
+    "identifier": [
+     {
+      "system": "http://hl7.it/sid/codiceFiscale",
+      "value": "TSTDEV80A02H501X"
+     }
+    ],
+    "name": [
+     {
+      "family": "PazienteTest2",
+      "given": [
+       "Dev"
+      ]
+     }
+    ],
+    "gender": "female",
+    "birthDate": "1975-05-20",
+    "managingOrganization": {
+     "reference": "Organization/dev-org-001"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/dev-patient-002"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-dev-patient-002-dm",
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "44054006"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/dev-patient-002"
+    },
+    "onsetDateTime": "2020-01-01"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Condition/cond-dev-patient-002-dm"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "dev-patient-003",
+    "identifier": [
+     {
+      "system": "http://hl7.it/sid/codiceFiscale",
+      "value": "TSTDEV80A03H501X"
+     }
+    ],
+    "name": [
+     {
+      "family": "PazienteTest3",
+      "given": [
+       "Dev"
+      ]
+     }
+    ],
+    "gender": "female",
+    "birthDate": "1990-07-07",
+    "managingOrganization": {
+     "reference": "Organization/dev-org-001"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/dev-patient-003"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "CareTeam",
+    "id": "ct-dev-patient-003",
+    "status": "active",
+    "subject": {
+     "reference": "Patient/dev-patient-003"
+    },
+    "participant": [
+     {
+      "member": {
+       "reference": "Practitioner/dev-practitioner-001"
+      }
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "CareTeam/ct-dev-patient-003"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Consent",
+    "id": "consent-dev-patient-003",
+    "status": "active",
+    "scope": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/consentscope",
+       "code": "patient-privacy"
+      }
+     ]
+    },
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://loinc.org",
+        "code": "59284-0"
+       }
+      ]
+     }
+    ],
+    "patient": {
+     "reference": "Patient/dev-patient-003"
+    },
+    "policyRule": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+       "code": "OPTOUT"
+      }
+     ]
+    },
+    "provision": {
+     "type": "deny"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Consent/consent-dev-patient-003"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "dev-patient-004",
+    "identifier": [
+     {
+      "system": "http://hl7.it/sid/codiceFiscale",
+      "value": "TSTDEV80A04H501X"
+     }
+    ],
+    "name": [
+     {
+      "family": "PazienteTest4",
+      "given": [
+       "Dev"
+      ]
+     }
+    ],
+    "gender": "female",
+    "birthDate": "1954-03-01",
+    "managingOrganization": {
+     "reference": "Organization/dev-org-001"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/dev-patient-004"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-dev-patient-004-dm",
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "44054006"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/dev-patient-004"
+    },
+    "onsetDateTime": "2017-01-01"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Condition/cond-dev-patient-004-dm"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "obs-dev-patient-004-hba1c-0",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "4548-4"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/dev-patient-004"
+    },
+    "effectiveDateTime": "2025-05-15",
+    "valueQuantity": {
+     "value": 6.4,
+     "unit": "%",
+     "system": "http://unitsofmeasure.org",
+     "code": "%"
+    },
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "code": "N"
+       }
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Observation/obs-dev-patient-004-hba1c-0"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "dev-patient-005",
+    "identifier": [
+     {
+      "system": "http://hl7.it/sid/codiceFiscale",
+      "value": "TSTDEV80A05H501X"
+     }
+    ],
+    "name": [
+     {
+      "family": "PazienteTest5",
+      "given": [
+       "Dev"
+      ]
+     }
+    ],
+    "gender": "male",
+    "birthDate": "1955-03-01",
+    "managingOrganization": {
+     "reference": "Organization/dev-org-001"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/dev-patient-005"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-dev-patient-005-dm",
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "44054006"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/dev-patient-005"
+    },
+    "onsetDateTime": "2017-01-01"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Condition/cond-dev-patient-005-dm"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "obs-dev-patient-005-hba1c-0",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "4548-4"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/dev-patient-005"
+    },
+    "effectiveDateTime": "2025-06-15",
+    "valueQuantity": {
+     "value": 6.5,
+     "unit": "%",
+     "system": "http://unitsofmeasure.org",
+     "code": "%"
+    },
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "code": "N"
+       }
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Observation/obs-dev-patient-005-hba1c-0"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "dev-patient-006",
+    "identifier": [
+     {
+      "system": "http://hl7.it/sid/codiceFiscale",
+      "value": "TSTDEV80A06H501X"
+     }
+    ],
+    "name": [
+     {
+      "family": "PazienteTest6",
+      "given": [
+       "Dev"
+      ]
+     }
+    ],
+    "gender": "female",
+    "birthDate": "1956-03-01",
+    "managingOrganization": {
+     "reference": "Organization/dev-org-001"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/dev-patient-006"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-dev-patient-006-dm",
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "44054006"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/dev-patient-006"
+    },
+    "onsetDateTime": "2017-01-01"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Condition/cond-dev-patient-006-dm"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "obs-dev-patient-006-hba1c-0",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "4548-4"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/dev-patient-006"
+    },
+    "effectiveDateTime": "2025-07-15",
+    "valueQuantity": {
+     "value": 6.6,
+     "unit": "%",
+     "system": "http://unitsofmeasure.org",
+     "code": "%"
+    },
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "code": "H"
+       }
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Observation/obs-dev-patient-006-hba1c-0"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "dev-patient-007",
+    "identifier": [
+     {
+      "system": "http://hl7.it/sid/codiceFiscale",
+      "value": "TSTDEV80A07H501X"
+     }
+    ],
+    "name": [
+     {
+      "family": "PazienteTest7",
+      "given": [
+       "Dev"
+      ]
+     }
+    ],
+    "gender": "male",
+    "birthDate": "1957-03-01",
+    "managingOrganization": {
+     "reference": "Organization/dev-org-001"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/dev-patient-007"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-dev-patient-007-dm",
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "44054006"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/dev-patient-007"
+    },
+    "onsetDateTime": "2017-01-01"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Condition/cond-dev-patient-007-dm"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "obs-dev-patient-007-hba1c-0",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "4548-4"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/dev-patient-007"
+    },
+    "effectiveDateTime": "2025-08-15",
+    "valueQuantity": {
+     "value": 6.7,
+     "unit": "%",
+     "system": "http://unitsofmeasure.org",
+     "code": "%"
+    },
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "code": "H"
+       }
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Observation/obs-dev-patient-007-hba1c-0"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "dev-patient-008",
+    "identifier": [
+     {
+      "system": "http://hl7.it/sid/codiceFiscale",
+      "value": "TSTDEV80A08H501X"
+     }
+    ],
+    "name": [
+     {
+      "family": "PazienteTest8",
+      "given": [
+       "Dev"
+      ]
+     }
+    ],
+    "gender": "female",
+    "birthDate": "1958-03-01",
+    "managingOrganization": {
+     "reference": "Organization/dev-org-001"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/dev-patient-008"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-dev-patient-008-dm",
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "44054006"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/dev-patient-008"
+    },
+    "onsetDateTime": "2017-01-01"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Condition/cond-dev-patient-008-dm"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "obs-dev-patient-008-hba1c-0",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "4548-4"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/dev-patient-008"
+    },
+    "effectiveDateTime": "2025-09-15",
+    "valueQuantity": {
+     "value": 6.8,
+     "unit": "%",
+     "system": "http://unitsofmeasure.org",
+     "code": "%"
+    },
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "code": "H"
+       }
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Observation/obs-dev-patient-008-hba1c-0"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "dev-patient-009",
+    "identifier": [
+     {
+      "system": "http://hl7.it/sid/codiceFiscale",
+      "value": "TSTDEV80A09H501X"
+     }
+    ],
+    "name": [
+     {
+      "family": "PazienteTest9",
+      "given": [
+       "Dev"
+      ]
+     }
+    ],
+    "gender": "male",
+    "birthDate": "1959-03-01",
+    "managingOrganization": {
+     "reference": "Organization/dev-org-001"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/dev-patient-009"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-dev-patient-009-dm",
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "44054006"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/dev-patient-009"
+    },
+    "onsetDateTime": "2017-01-01"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Condition/cond-dev-patient-009-dm"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "obs-dev-patient-009-hba1c-0",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "4548-4"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/dev-patient-009"
+    },
+    "effectiveDateTime": "2025-10-15",
+    "valueQuantity": {
+     "value": 6.9,
+     "unit": "%",
+     "system": "http://unitsofmeasure.org",
+     "code": "%"
+    },
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "code": "H"
+       }
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Observation/obs-dev-patient-009-hba1c-0"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "dev-patient-010",
+    "identifier": [
+     {
+      "system": "http://hl7.it/sid/codiceFiscale",
+      "value": "TSTDEV80A10H501X"
+     }
+    ],
+    "name": [
+     {
+      "family": "PazienteTest10",
+      "given": [
+       "Dev"
+      ]
+     }
+    ],
+    "gender": "female",
+    "birthDate": "1960-03-01",
+    "managingOrganization": {
+     "reference": "Organization/dev-org-001"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/dev-patient-010"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-dev-patient-010-dm",
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "44054006"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/dev-patient-010"
+    },
+    "onsetDateTime": "2017-01-01"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Condition/cond-dev-patient-010-dm"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "obs-dev-patient-010-hba1c-0",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "4548-4"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/dev-patient-010"
+    },
+    "effectiveDateTime": "2025-11-15",
+    "valueQuantity": {
+     "value": 7.0,
+     "unit": "%",
+     "system": "http://unitsofmeasure.org",
+     "code": "%"
+    },
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "code": "H"
+       }
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Observation/obs-dev-patient-010-hba1c-0"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "dev-patient-011",
+    "identifier": [
+     {
+      "system": "http://hl7.it/sid/codiceFiscale",
+      "value": "TSTDEV80A11H501X"
+     }
+    ],
+    "name": [
+     {
+      "family": "PazienteTest11",
+      "given": [
+       "Dev"
+      ]
+     }
+    ],
+    "gender": "male",
+    "birthDate": "1961-03-01",
+    "managingOrganization": {
+     "reference": "Organization/dev-org-001"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/dev-patient-011"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-dev-patient-011-dm",
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "44054006"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/dev-patient-011"
+    },
+    "onsetDateTime": "2017-01-01"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Condition/cond-dev-patient-011-dm"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Observation",
+    "id": "obs-dev-patient-011-hba1c-0",
+    "status": "final",
+    "category": [
+     {
+      "coding": [
+       {
+        "system": "http://terminology.hl7.org/CodeSystem/observation-category",
+        "code": "laboratory"
+       }
+      ]
+     }
+    ],
+    "code": {
+     "coding": [
+      {
+       "system": "http://loinc.org",
+       "code": "4548-4"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/dev-patient-011"
+    },
+    "effectiveDateTime": "2025-12-15",
+    "valueQuantity": {
+     "value": 7.1,
+     "unit": "%",
+     "system": "http://unitsofmeasure.org",
+     "code": "%"
+    },
+    "interpretation": [
+     {
+      "coding": [
+       {
+        "code": "H"
+       }
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Observation/obs-dev-patient-011-hba1c-0"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "dev-patient-012",
+    "identifier": [
+     {
+      "system": "http://hl7.it/sid/codiceFiscale",
+      "value": "TSTDEV80A12H501X"
+     }
+    ],
+    "name": [
+     {
+      "family": "PazienteTest12",
+      "given": [
+       "Dev"
+      ]
+     }
+    ],
+    "gender": "female",
+    "birthDate": "1962-03-01",
+    "managingOrganization": {
+     "reference": "Organization/dev-org-001"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/dev-patient-012"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-dev-patient-012-dm",
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "44054006"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/dev-patient-012"
+    },
+    "onsetDateTime": "2017-01-01"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Condition/cond-dev-patient-012-dm"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "dev-patient-013",
+    "identifier": [
+     {
+      "system": "http://hl7.it/sid/codiceFiscale",
+      "value": "TSTDEV80A13H501Y"
+     }
+    ],
+    "name": [
+     {
+      "family": "PazienteTest13",
+      "given": [
+       "Dev"
+      ]
+     }
+    ],
+    "gender": "male",
+    "birthDate": "1963-03-01",
+    "managingOrganization": {
+     "reference": "Organization/dev-org-001"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/dev-patient-013"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-dev-patient-013-dm",
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "44054006"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/dev-patient-013"
+    },
+    "onsetDateTime": "2017-01-01"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Condition/cond-dev-patient-013-dm"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "dev-patient-014",
+    "identifier": [
+     {
+      "system": "http://hl7.it/sid/codiceFiscale",
+      "value": "TSTDEV80A14H501X"
+     }
+    ],
+    "name": [
+     {
+      "family": "PazienteTest14",
+      "given": [
+       "Dev"
+      ]
+     }
+    ],
+    "gender": "female",
+    "birthDate": "1964-03-01",
+    "managingOrganization": {
+     "reference": "Organization/dev-org-001"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/dev-patient-014"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-dev-patient-014-dm",
+    "clinicalStatus": {
+     "coding": [
+      {
+       "system": "http://terminology.hl7.org/CodeSystem/condition-clinical",
+       "code": "active"
+      }
+     ]
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://snomed.info/sct",
+       "code": "44054006"
+      }
+     ]
+    },
+    "subject": {
+     "reference": "Patient/dev-patient-014"
+    },
+    "onsetDateTime": "2017-01-01"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Condition/cond-dev-patient-014-dm"
+   }
+  }
+ ]
+}

@@ -23,7 +23,7 @@ from scintilla.cql.registry import MeasureRegistry
 from scintilla.deid.pseudonymize import Pseudonymizer
 from scintilla.fhir.auth import ServiceTokenProvider
 from scintilla.fhir.client import FhirClient
-from scintilla.health import register_health_routes
+from scintilla.health import Check, register_health_routes
 from scintilla.logs import harden_third_party_loggers
 from scintilla.middleware.audit import AuditMiddleware
 from scintilla.middleware.authorization import AuthorizationMiddleware
@@ -96,6 +96,21 @@ def _redis_client(settings: Settings) -> ScriptRunner | None:
         socket_connect_timeout=settings.redis.socket_timeout_s,
     )
     return client
+
+
+def _readiness_checks(deps: AppDeps) -> dict[str, Check]:
+    checks: dict[str, Check] = {"fhir": deps.fhir.ping}
+    audit_ping = getattr(deps.audit_store, "ping", None)
+    if audit_ping is not None:
+        checks["audit_db"] = audit_ping
+    redis_ping = getattr(deps.redis, "ping", None)
+    if redis_ping is not None:
+
+        async def redis_ok() -> bool:
+            return bool(await redis_ping())
+
+        checks["redis"] = redis_ok
+    return checks
 
 
 def create_app(
@@ -178,5 +193,5 @@ def create_app(
     )
     for spec in deps.specs.values():
         mcp.add_tool(GovernedTool.from_spec(spec, deps.runtime))
-    register_health_routes(mcp)
+    register_health_routes(mcp, _readiness_checks(deps))
     return mcp, deps

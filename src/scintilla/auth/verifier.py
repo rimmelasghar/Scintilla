@@ -24,16 +24,18 @@ def build_verifier(settings: Settings) -> TokenVerifier:
         # never be enabled outside dev, even if Settings is built another way.
         if settings.env is not Environment.DEV:
             raise UnsafeAuthConfigError("dev static token mode is refused outside env=dev")
+        claims: dict[str, object] = {
+            "client_id": "dev-client",
+            "scopes": [auth.required_scope, "scintilla.aggregate"],
+            "sub": "dev-user",
+            # IdP-side names; they grant nothing unless ROLE_MAPPING maps them.
+            auth.roles_claim: ["dev-clinician", "dev-quality"],
+            auth.purpose_claim: ["TREAT", "QUALITY"],
+        }
+        if auth.dev_practitioner_id is not None:
+            claims[auth.practitioner_claim] = auth.dev_practitioner_id
         return StaticTokenVerifier(
-            tokens={
-                auth.dev_static_token.get_secret_value(): {
-                    "client_id": "dev-client",
-                    "scopes": [auth.required_scope],
-                    "sub": "dev-user",
-                    auth.roles_claim: ["dev-clinician"],
-                    auth.purpose_claim: ["TREAT"],
-                }
-            },
+            tokens={auth.dev_static_token.get_secret_value(): claims},
             required_scopes=[auth.required_scope],
         )
 
