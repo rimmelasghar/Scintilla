@@ -77,6 +77,9 @@ class ToolSpec:
     # (codes, dates, limits). The patient field is never listed here; audit
     # stores its pseudonym instead.
     audit_fields: frozenset[str]
+    # Input fields holding identifiers that audit stores only as pseudonyms
+    # (e.g. a codice fiscale used for lookup). Never copied in clear.
+    pseudonymized_fields: frozenset[str] = frozenset()
 
     def __post_init__(self) -> None:
         name = self.policy.tool_name
@@ -97,6 +100,10 @@ class ToolSpec:
             raise ValueError(f"{name}: patient_field must not be an audit field")
         if not self.audit_fields <= set(fields):
             raise ValueError(f"{name}: audit_fields must be input fields")
+        if not self.pseudonymized_fields <= set(fields):
+            raise ValueError(f"{name}: pseudonymized_fields must be input fields")
+        if self.pseudonymized_fields & self.audit_fields:
+            raise ValueError(f"{name}: a pseudonymized field must not be an audit field")
 
         out_fields = self.output_model.model_fields
         if (

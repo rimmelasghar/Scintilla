@@ -170,3 +170,24 @@ def mock_allowing_fhir(mock: respx.MockRouter) -> None:
     mock.get("/Observation").mock(
         return_value=httpx.Response(200, json=load_fixture("observations_injection.json"))
     )
+    for resource_type, bundle in load_fixture("clinical_bundles.json").items():
+        mock.get(f"/{resource_type}").mock(return_value=httpx.Response(200, json=bundle))
+
+
+CODICE_FISCALE = "TSTRSS80A01H501X"  # TST prefix; real check char would be D
+
+
+def valid_args() -> dict[str, dict[str, Any]]:
+    """One valid argument set per registered tool (used by the security suite)."""
+    return {
+        "find_patient": {"identifier_value": CODICE_FISCALE, "purpose_of_use": "TREAT"},
+        "get_patient_summary": {"patient_id": PATIENT_ID, "purpose_of_use": "TREAT"},
+        "get_lab_history": lab_args(),
+        "get_conditions": {"patient_id": PATIENT_ID, "purpose_of_use": "TREAT"},
+        "get_medications": {"patient_id": PATIENT_ID, "purpose_of_use": "TREAT"},
+        "get_encounters": {
+            "patient_id": PATIENT_ID,
+            "since": "2020-01-01",
+            "purpose_of_use": "TREAT",
+        },
+    }

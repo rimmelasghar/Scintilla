@@ -149,6 +149,12 @@ class AuditMiddleware(Middleware):
             else:
                 summary[name] = str(value)
 
+        for name in sorted(spec.pseudonymized_fields):
+            value = getattr(params, name)
+            summary[name] = (
+                self._pseudonymizer.pseudonym(name, str(value)) if value is not None else None
+            )
+
         pseudonym = None
         if spec.policy.patient_field is not None:
             patient = getattr(params, spec.policy.patient_field)
