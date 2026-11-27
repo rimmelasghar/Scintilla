@@ -15,11 +15,11 @@ from scintilla.audit.store import AuditOutcome, AuditPhase, InMemoryAuditStore
 from scintilla.config import Settings
 from scintilla.policy.engine import DenyAllPolicy
 from scintilla.tools import all_specs
-from tests.conftest import build, call, claims, lab_args, mock_allowing_fhir
+from tests.conftest import build, call, claims, lab_args, mock_allowing_fhir, valid_args
 
 # A valid argument set per registered tool. A new tool without an entry here
 # fails test_every_tool_has_deny_all_coverage, so coverage can't be forgotten.
-VALID_ARGS: dict[str, dict[str, Any]] = {"get_lab_history": lab_args()}
+VALID_ARGS: dict[str, dict[str, Any]] = valid_args()
 
 
 def test_every_tool_has_deny_all_coverage() -> None:

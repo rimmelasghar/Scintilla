@@ -42,3 +42,101 @@ The output ends with a `provenance` block: source name, retrieval time, disclosu
 - free-text values or units
 - performer, specimen and encounter
 - any resource other than matching `Observation`s for the requested codes
+
+## `find_patient`
+
+**Purpose:** exact lookup of one patient by codice fiscale, which returns their FHIR id.
+
+| | |
+|---|---|
+| Scope | `scintilla.read` |
+| Purposes | `TREAT` only (clinician) |
+| Patient-scoped | no at policy time; the handler returns a match only when the caller is in an active `CareTeam` of the matched patient |
+
+**Inputs:** `identifier_value` (codice fiscale, format-checked, case-insensitive), `identifier_type` (`CODICE_FISCALE`), `purpose_of_use`.
+
+**Output:** `matched`, `patient_id`, `provenance`. "No match" covers four cases, which are deliberately indistinguishable:
+- no patient has the code
+- more than one patient has it
+- the caller has no care relationship with the patient
+- the caller's token has no practitioner claim
+
+**Audit:** the codice fiscale is stored only as a keyed pseudonym.
+
+**Deliberately not returned:** names, demographics, the identifier itself, fuzzy or partial matches.
+
+## `get_patient_summary`
+
+**Purpose:** a compact clinical picture of one patient.
+
+Scope, purposes and the patient-scope rule are the same as `get_lab_history`.
+
+**Output:**
+- `gender`
+- `birth` (full date at `IDENTIFIED`, year only otherwise)
+- `deceased`
+- up to 20 each of `active_conditions`, `allergies` and `active_medications`, as codes with Italian/English labels
+- `provenance`
+
+**Deliberately not returned:** name, address, telecom, identifiers, narrative, notes, reaction descriptions.
+
+## `get_conditions`
+
+**Purpose:** the patient's problem list.
+
+Scope, purposes and the patient-scope rule are the same as `get_lab_history`.
+
+**Inputs:**
+- `patient_id`
+- `status`: `active` (default), `resolved` or `all`
+- `limit`: 1–200, default 50
+- `purpose_of_use`
+
+**Output:** `conditions[]`, each with:
+- `id`
+- `code` (ICD-9-CM, ICD-10 or SNOMED CT, with labels)
+- `clinical_status`
+- `onset` / `abatement` (year-month below `IDENTIFIED`)
+
+**Deliberately not returned:** `code.text`, `display`, notes, evidence, asserter, encounter. Conditions coded only as free text are dropped.
+
+## `get_medications`
+
+**Purpose:** prescriptions (`MedicationRequest`).
+
+Scope, purposes and the patient-scope rule are the same as `get_lab_history`.
+
+**Inputs:**
+- `patient_id`
+- `status`: `active` (default) or `all`
+- `limit`: 1–200
+- `purpose_of_use`
+
+**Output:** `medications[]`, each with:
+- `id`
+- `medication` (ATC, RxNorm or SNOMED CT, with labels)
+- `status`
+- `authored`
+
+**Deliberately not returned:** dosage text, notes, requester, pharmacy, free-text names. Requests that point to a separate `Medication` resource are skipped in v0.1.
+
+## `get_encounters`
+
+**Purpose:** the patient's encounter timeline.
+
+Scope, purposes and the patient-scope rule are the same as `get_lab_history`.
+
+**Inputs:**
+- `patient_id`
+- `since` / `until`: bounded like `get_lab_history`
+- `limit`: 1–200
+- `purpose_of_use`
+
+**Output:** `encounters[]`, each with:
+- `id`
+- `encounter_class` (v3 ActCode, with labels)
+- `type` (SNOMED CT, with labels)
+- `status`
+- `start` / `end`
+
+**Deliberately not returned:** reason text, diagnoses, participants, locations, service provider, discharge details.
