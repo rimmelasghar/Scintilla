@@ -44,6 +44,8 @@ class ReasonCode(StrEnum):
     RATE_LIMITED = "rate_limited"
     LIMITER_UNAVAILABLE = "limiter_unavailable"
     UPSTREAM_ERROR = "upstream_error"
+    UNKNOWN_MEASURE = "unknown_measure"
+    MEASURE_INTEGRITY = "measure_integrity"
     INTERNAL_ERROR = "internal_error"
 
 

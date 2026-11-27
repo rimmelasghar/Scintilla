@@ -18,6 +18,8 @@ from scintilla.audit.store import AuditStore
 from scintilla.auth.verifier import build_verifier
 from scintilla.config import Settings
 from scintilla.context import current_state
+from scintilla.cql.client import CqlEngine
+from scintilla.cql.registry import MeasureRegistry
 from scintilla.deid.pseudonymize import Pseudonymizer
 from scintilla.fhir.auth import ServiceTokenProvider
 from scintilla.fhir.client import FhirClient
@@ -30,7 +32,7 @@ from scintilla.middleware.errors import ErrorMaskingMiddleware
 from scintilla.middleware.rate_limit import RedisRateLimitMiddleware, ScriptRunner
 from scintilla.policy.engine import PolicyEngine, RuleBasedPolicy
 from scintilla.policy.rules import CareTeamRelationship, FhirConsentChecker
-from scintilla.registry import ToolSpec
+from scintilla.registry import ToolRuntime, ToolSpec
 from scintilla.tools import all_specs
 from scintilla.tools.base import GovernedTool
 
@@ -44,6 +46,7 @@ class AppDeps:
     policy: PolicyEngine
     audit_store: AuditStore
     specs: Mapping[str, ToolSpec]
+    runtime: ToolRuntime
     redis: ScriptRunner | None = None
     rate_limit_key: bytes = b""
 
@@ -114,13 +117,33 @@ def create_app(
         else None
     )
     fhir = FhirClient(settings.fhir, transport=fhir_transport, credentials=credentials)
+    cql_client = FhirClient(
+        settings.fhir.model_copy(
+            update={
+                "base_url": settings.cql.base_url or settings.fhir.base_url,
+                "read_timeout_s": settings.cql.timeout_s,
+            }
+        ),
+        transport=fhir_transport,
+        credentials=credentials,
+    )
+    pseudonymizer = Pseudonymizer(hmac_key, settings.deid.key_version)
+    runtime = ToolRuntime(
+        fhir=fhir,
+        pseudonymizer=pseudonymizer,
+        source=settings.fhir.source_name,
+        measures=MeasureRegistry.load(settings.cql.registry_path),
+        cql=CqlEngine(cql_client),
+        small_cell_threshold=settings.deid.small_cell_threshold,
+    )
     deps = AppDeps(
         fhir=fhir,
-        pseudonymizer=Pseudonymizer(hmac_key, settings.deid.key_version),
+        pseudonymizer=pseudonymizer,
         policy=policy
         or RuleBasedPolicy(care=CareTeamRelationship(fhir), consent=FhirConsentChecker(fhir)),
         audit_store=audit_store,
         specs=all_specs(),
+        runtime=runtime,
         redis=redis if redis is not None else _redis_client(settings),
         # Derived from the HMAC key so rate-limit keys can't be linked to subjects
         # by anyone reading Redis.
@@ -135,6 +158,7 @@ def create_app(
             yield
         finally:
             await fhir.aclose()
+            await cql_client.aclose()
             for resource in (audit_store, deps.redis):
                 closer = getattr(resource, "aclose", None)
                 if closer is not None:
@@ -153,13 +177,6 @@ def create_app(
         strict_input_validation=True,
     )
     for spec in deps.specs.values():
-        mcp.add_tool(
-            GovernedTool.from_spec(
-                spec,
-                fhir=deps.fhir,
-                pseudonymizer=deps.pseudonymizer,
-                source=settings.fhir.source_name,
-            )
-        )
+        mcp.add_tool(GovernedTool.from_spec(spec, deps.runtime))
     register_health_routes(mcp)
     return mcp, deps

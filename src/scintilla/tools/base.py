@@ -14,25 +14,19 @@ from fastmcp.tools.base import Tool, ToolResult
 from pydantic import PrivateAttr, ValidationError
 
 from scintilla.context import current_state
-from scintilla.deid.pseudonymize import Pseudonymizer
 from scintilla.errors import InvalidInput, PolicyDenied, ScintillaError
-from scintilla.fhir.client import FhirClient
 from scintilla.policy.models import ReasonCode
-from scintilla.registry import Provenance, ToolContext, ToolSpec
+from scintilla.registry import Provenance, ToolContext, ToolRuntime, ToolSpec
 
 logger = logging.getLogger(__name__)
 
 
 class GovernedTool(Tool):
     _spec: ToolSpec = PrivateAttr()
-    _fhir: FhirClient = PrivateAttr()
-    _pseudonymizer: Pseudonymizer = PrivateAttr()
-    _source: str = PrivateAttr()
+    _runtime: ToolRuntime = PrivateAttr()
 
     @classmethod
-    def from_spec(
-        cls, spec: ToolSpec, *, fhir: FhirClient, pseudonymizer: Pseudonymizer, source: str
-    ) -> GovernedTool:
+    def from_spec(cls, spec: ToolSpec, runtime: ToolRuntime) -> GovernedTool:
         tool = cls(
             name=spec.name,
             title=spec.title,
@@ -42,9 +36,7 @@ class GovernedTool(Tool):
             annotations=spec.annotations,
         )
         tool._spec = spec
-        tool._fhir = fhir
-        tool._pseudonymizer = pseudonymizer
-        tool._source = source
+        tool._runtime = runtime
         return tool
 
     async def run(self, arguments: dict[str, Any]) -> ToolResult:
@@ -66,12 +58,16 @@ class GovernedTool(Tool):
             # Pydantic errors echo input values; never surface or log them.
             raise InvalidInput() from None
 
+        rt = self._runtime
         ctx = ToolContext(
-            fhir=self._fhir,
-            pseudonymizer=self._pseudonymizer,
+            fhir=rt.fhir,
+            pseudonymizer=rt.pseudonymizer,
             disclosure_level=decision.disclosure_level,
             principal=state.principal,
-            source=self._source,
+            source=rt.source,
+            measures=rt.measures,
+            cql=rt.cql,
+            small_cell_threshold=rt.small_cell_threshold,
         )
         try:
             output = await self._spec.handler(params, ctx)

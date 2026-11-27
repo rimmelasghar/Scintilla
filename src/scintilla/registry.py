@@ -16,6 +16,8 @@ from mcp_types import ToolAnnotations
 from pydantic import BaseModel, ConfigDict, Field
 
 from scintilla.auth.principal import Principal
+from scintilla.cql.client import CqlEngine
+from scintilla.cql.registry import MeasureRegistry
 from scintilla.deid.projection import check_allowlist
 from scintilla.deid.pseudonymize import Pseudonymizer
 from scintilla.fhir.client import FhirClient
@@ -49,6 +51,18 @@ class Provenance(BaseModel):
 
 
 @dataclass(frozen=True, slots=True)
+class ToolRuntime:
+    """Collaborators shared by every tool call, wired once by create_app."""
+
+    fhir: FhirClient
+    pseudonymizer: Pseudonymizer
+    source: str
+    measures: MeasureRegistry
+    cql: CqlEngine
+    small_cell_threshold: int
+
+
+@dataclass(frozen=True, slots=True)
 class ToolContext:
     """What a handler may use. Deliberately excludes policy and audit."""
 
@@ -57,6 +71,9 @@ class ToolContext:
     disclosure_level: DisclosureLevel
     principal: Principal
     source: str
+    measures: MeasureRegistry
+    cql: CqlEngine
+    small_cell_threshold: int
 
 
 # Handlers take their own input model and return their own output model; the

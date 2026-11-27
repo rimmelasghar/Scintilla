@@ -8,6 +8,7 @@ configuration must stop the process before it can serve a request.
 from __future__ import annotations
 
 from enum import StrEnum
+from pathlib import Path
 from typing import Literal, Self
 from urllib.parse import urlsplit
 
@@ -84,6 +85,17 @@ class DeidSettings(BaseModel):
     small_cell_threshold: int = Field(default=10, ge=1, le=1000)
 
 
+class CqlSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    # CQL engine base URL; defaults to the FHIR base (HAPI clinical reasoning).
+    base_url: HttpUrl | None = None
+    # Hard cap on one $evaluate-measure call (AGENTS.md rule 14).
+    timeout_s: float = Field(default=60.0, gt=0, le=300)
+    # Approved measure registry (JSON). Defaults to the packaged registry.
+    registry_path: Path | None = None
+
+
 class DbSettings(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -130,6 +142,7 @@ class Settings(BaseSettings):
     auth: AuthSettings = Field(default_factory=AuthSettings)
     fhir: FhirSettings = Field(default_factory=FhirSettings)
     deid: DeidSettings = Field(default_factory=DeidSettings)
+    cql: CqlSettings = Field(default_factory=CqlSettings)
     db: DbSettings = Field(default_factory=DbSettings)
     redis: RedisSettings = Field(default_factory=RedisSettings)
     limits: LimitSettings = Field(default_factory=LimitSettings)
@@ -153,6 +166,8 @@ class Settings(BaseSettings):
             problems.append("auth.issuer and auth.jwks_uri are required")
         elif self.auth.jwks_uri.scheme != "https":
             problems.append("auth.jwks_uri must use https")
+        if self.cql.base_url is not None and self.cql.base_url.scheme != "https":
+            problems.append("cql.base_url must use https")
         if self.fhir.base_url.scheme != "https":
             problems.append("fhir.base_url must use https")
         if self.public_url.scheme != "https":

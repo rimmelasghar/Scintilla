@@ -36,13 +36,18 @@ ALLOWED_RESOURCE_TYPES = frozenset(
         "Condition",
         "Consent",
         "Encounter",
+        "Library",
+        "Measure",
         "MedicationRequest",
         "MedicationStatement",
         "Observation",
         "Patient",
     }
 )
-_PARAM_NAME = re.compile(r"^_?[a-z][a-z0-9\-]*(:[a-z\-]+)?$")
+# Read-only operations only, each bound to the resource type it runs on.
+ALLOWED_OPERATIONS = frozenset({("Measure", "$evaluate-measure")})
+_PARAM_NAME = re.compile(r"^_?[a-z][a-zA-Z0-9\-]*(:[a-z\-]+)?$")
+_ID = re.compile(r"^[A-Za-z0-9\-.]{1,64}$")
 _RETRY_STATUS = frozenset({502, 503, 504})
 _MAX_ATTEMPTS = 2
 
@@ -149,6 +154,34 @@ class FhirClient:
             url = self._next_link(bundle)
 
         return SearchResult(resources=resources, truncated=truncated, pages=pages)
+
+    async def operation(
+        self,
+        resource_type: str,
+        resource_id: str,
+        operation: str,
+        params: Sequence[tuple[str, str]],
+    ) -> FhirResource:
+        """GET an allowlisted instance-level operation, e.g. Measure/{id}/$evaluate-measure."""
+        if (resource_type, operation) not in ALLOWED_OPERATIONS:
+            raise ValueError("operation not allowed")
+        if not _ID.fullmatch(resource_id):
+            raise ValueError("invalid resource id")
+        for name, _ in params:
+            if not _PARAM_NAME.fullmatch(name):
+                raise ValueError("search parameter name not allowed")
+        return await self._get_json(
+            f"{self._base}/{resource_type}/{resource_id}/{operation}", params
+        )
+
+    async def ping(self) -> bool:
+        """Readiness: the server answers its CapabilityStatement."""
+        try:
+            data = await self._get_json(f"{self._base}/metadata", [("_summary", "true")])
+        except Exception as exc:  # noqa: BLE001 - readiness reports, never raises
+            logger.warning("fhir not ready", extra={"error_type": type(exc).__name__})
+            return False
+        return data.get("resourceType") == "CapabilityStatement"
 
     def _next_link(self, bundle: Mapping[str, Any]) -> str | None:
         for link in bundle.get("link") or []:

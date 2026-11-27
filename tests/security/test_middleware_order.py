@@ -59,9 +59,7 @@ async def test_tool_refuses_to_run_without_allow_decision(settings: Settings) ->
     _, deps = build(settings, InMemoryAuditStore())
     try:
         spec = deps.specs["get_lab_history"]
-        tool = GovernedTool.from_spec(
-            spec, fhir=deps.fhir, pseudonymizer=deps.pseudonymizer, source="fhir"
-        )
+        tool = GovernedTool.from_spec(spec, deps.runtime)
         with pytest.raises(PolicyDenied):
             await tool.run({"patient_id": "test-patient-001"})
     finally:
