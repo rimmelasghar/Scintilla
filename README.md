@@ -1,6 +1,15 @@
-# Scintilla
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/scintilla-logo-dark.png">
+    <img src="docs/assets/scintilla-logo-light.png" alt="Scintilla" width="420">
+  </picture>
+</h1>
 
-**AI-ready, compliant access to Italian health data.**
+<p align="center"><strong>AI-ready, compliant access to Italian health data.</strong></p>
+
+<p align="center">
+  <img src="docs/assets/scintilla-cover.png" alt="Scintilla: an MCP gateway between AI clients and FHIR servers, with OAuth 2.1, policy and consent, de-identification and an audit trail" width="100%">
+</p>
 
 Scintilla is an MCP (Model Context Protocol) gateway that lets AI assistants and agents work safely with clinical data stored in HL7® FHIR® servers. It is built for the Italian healthcare system first: FSE 2.0, HL7 Italia profiles and on-premise deployment.
 

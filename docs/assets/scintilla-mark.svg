@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100" role="img" aria-label="Scintilla mark">
+  <defs><mask id="cut"><rect width="100" height="100" fill="#fff"/><rect x="46.5" y="39" width="7" height="22" rx="2" fill="#000"/><rect x="39" y="46.5" width="22" height="7" rx="2" fill="#000"/></mask></defs>
+  <path d="M50 4 C53 38 62 47 96 50 C62 53 53 62 50 96 C47 62 38 53 4 50 C38 47 47 38 50 4 Z" fill="#FF6A3D" mask="url(#cut)"/>
+  <path d="M82 8 C82.8 15.5 84.5 17.2 92 18 C84.5 18.8 82.8 20.5 82 28 C81.2 20.5 79.5 18.8 72 18 C79.5 17.2 81.2 15.5 82 8 Z" fill="#FFC15E"/>
+</svg>
