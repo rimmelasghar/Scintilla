@@ -69,3 +69,15 @@ async def test_tool_is_annotated_read_only(app) -> None:
     assert ann.read_only_hint is True
     assert ann.idempotent_hint is True
     assert ann.open_world_hint is False
+
+
+async def test_consecutive_client_sessions_both_reach_fhir(
+    app, fhir_mock: respx.MockRouter
+) -> None:
+    """FastMCP runs the lifespan per in-memory session; closed clients must reopen."""
+    mcp, _ = app
+    mock_allowing_fhir(fhir_mock)
+    first = await call(mcp, claims(), "get_lab_history", lab_args())
+    second = await call(mcp, claims(), "get_lab_history", lab_args())
+    assert first.is_error is False
+    assert second.is_error is False

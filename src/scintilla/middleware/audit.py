@@ -43,6 +43,7 @@ _DENIAL_REASONS = frozenset(
         ReasonCode.POLICY_ERROR,
         ReasonCode.POLICY_DENY_ALL,
         ReasonCode.RATE_LIMITED,
+        ReasonCode.LIMITER_UNAVAILABLE,
     }
 )
 

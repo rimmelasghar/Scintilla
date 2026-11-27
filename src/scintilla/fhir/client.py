@@ -70,19 +70,30 @@ class FhirClient:
         self._base = base
         self._origin = url_origin(base)
         self._base_path = urlsplit(base).path.rstrip("/")
-        self._http = httpx.AsyncClient(
-            timeout=httpx.Timeout(
-                settings.read_timeout_s,
-                connect=settings.connect_timeout_s,
-            ),
-            follow_redirects=False,
-            verify=True,
-            transport=transport,
-            headers={"Accept": "application/fhir+json"},
-        )
+        self._transport = transport
+        self._client: httpx.AsyncClient | None = None
+
+    @property
+    def _http(self) -> httpx.AsyncClient:
+        # Created lazily and re-created after aclose(): FastMCP may run the server
+        # lifespan (which closes us) once per client session.
+        if self._client is None or self._client.is_closed:
+            self._client = httpx.AsyncClient(
+                timeout=httpx.Timeout(
+                    self._settings.read_timeout_s,
+                    connect=self._settings.connect_timeout_s,
+                ),
+                follow_redirects=False,
+                verify=True,
+                transport=self._transport,
+                headers={"Accept": "application/fhir+json"},
+            )
+        return self._client
 
     async def aclose(self) -> None:
-        await self._http.aclose()
+        if self._client is not None:
+            await self._client.aclose()
+            self._client = None
         if self._credentials is not None:
             await self._credentials.aclose()
 

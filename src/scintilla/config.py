@@ -97,6 +97,14 @@ class DbSettings(BaseModel):
     command_timeout_s: float = Field(default=5.0, gt=0, le=60)
 
 
+class RedisSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    # Shared rate-limit counters only; Redis never holds anything patient-related.
+    url: SecretStr | None = None
+    socket_timeout_s: float = Field(default=1.0, gt=0, le=10)
+
+
 class LimitSettings(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -123,6 +131,7 @@ class Settings(BaseSettings):
     fhir: FhirSettings = Field(default_factory=FhirSettings)
     deid: DeidSettings = Field(default_factory=DeidSettings)
     db: DbSettings = Field(default_factory=DbSettings)
+    redis: RedisSettings = Field(default_factory=RedisSettings)
     limits: LimitSettings = Field(default_factory=LimitSettings)
 
     @model_validator(mode="after")
@@ -154,6 +163,8 @@ class Settings(BaseSettings):
             problems.append("fhir.token_url must use https")
         if self.db.url is None:
             problems.append("db.url is required (durable audit trail)")
+        if self.redis.url is None:
+            problems.append("redis.url is required (shared rate limits)")
         if problems:
             # Messages name settings only, never their values.
             raise ValueError("unsafe configuration: " + "; ".join(problems))
