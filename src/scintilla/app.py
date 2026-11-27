@@ -99,6 +99,9 @@ def create_app(
             yield
         finally:
             await fhir.aclose()
+            closer = getattr(audit_store, "aclose", None)
+            if closer is not None:
+                await closer()
 
     mcp: FastMCP = FastMCP(
         name="scintilla",

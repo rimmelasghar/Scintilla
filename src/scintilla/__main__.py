@@ -22,16 +22,21 @@ def main() -> int:
             log.error("invalid setting %s: %s", ".".join(map(str, err["loc"])), err["msg"])
         return 2
 
-    if settings.env is not Environment.DEV:
-        # The only audit store in v0.1 is in memory. A non-durable trail is not an
-        # audit trail, so non-dev environments refuse to start (ADR-0004).
-        log.error("refusing to start: no durable audit store is available outside env=dev")
+    from scintilla.app import create_app
+    from scintilla.audit.postgres import PostgresAuditStore
+    from scintilla.audit.store import AuditStore
+
+    store: AuditStore
+    if settings.db.url is not None:
+        store = PostgresAuditStore(settings.db)
+    elif settings.env is Environment.DEV:
+        store = InMemoryAuditStore()
+        log.warning("dev mode: in-memory audit trail, synthetic data only")
+    else:  # unreachable: Settings requires db.url outside dev
+        log.error("refusing to start: no durable audit store configured")
         return 2
 
-    from scintilla.app import create_app
-
-    mcp, _ = create_app(settings, audit_store=InMemoryAuditStore())
-    log.warning("dev mode: in-memory audit trail, synthetic data only")
+    mcp, _ = create_app(settings, audit_store=store)
     mcp.run(transport="http", host=settings.host, port=settings.port)
     return 0
 

@@ -84,6 +84,19 @@ class DeidSettings(BaseModel):
     small_cell_threshold: int = Field(default=10, ge=1, le=1000)
 
 
+class DbSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    # Runtime connection as the app role: INSERT and SELECT on audit tables only.
+    url: SecretStr | None = None
+    # Migration connection as the schema owner. Used only by `scintilla.audit.migrate`.
+    migration_url: SecretStr | None = None
+    app_role: str = Field(default="scintilla_app", pattern=r"^[a-z_][a-z0-9_]{0,62}$")
+    pool_min: int = Field(default=1, ge=1, le=50)
+    pool_max: int = Field(default=10, ge=1, le=100)
+    command_timeout_s: float = Field(default=5.0, gt=0, le=60)
+
+
 class LimitSettings(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -109,6 +122,7 @@ class Settings(BaseSettings):
     auth: AuthSettings = Field(default_factory=AuthSettings)
     fhir: FhirSettings = Field(default_factory=FhirSettings)
     deid: DeidSettings = Field(default_factory=DeidSettings)
+    db: DbSettings = Field(default_factory=DbSettings)
     limits: LimitSettings = Field(default_factory=LimitSettings)
 
     @model_validator(mode="after")
@@ -138,6 +152,8 @@ class Settings(BaseSettings):
             problems.append("fhir service credentials are required (auth_mode=client_credentials)")
         elif self.fhir.token_url is not None and self.fhir.token_url.scheme != "https":
             problems.append("fhir.token_url must use https")
+        if self.db.url is None:
+            problems.append("db.url is required (durable audit trail)")
         if problems:
             # Messages name settings only, never their values.
             raise ValueError("unsafe configuration: " + "; ".join(problems))

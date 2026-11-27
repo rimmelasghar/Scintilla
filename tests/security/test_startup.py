@@ -9,7 +9,7 @@ from pydantic import SecretStr, ValidationError
 
 from scintilla.__main__ import main
 from scintilla.auth.verifier import UnsafeAuthConfigError, build_verifier
-from scintilla.config import AuthSettings, Environment, FhirSettings
+from scintilla.config import AuthSettings, DbSettings, Environment, FhirSettings
 from tests.conftest import make_settings
 
 
@@ -25,6 +25,7 @@ def prod_overrides(**auth_overrides: Any) -> dict[str, Any]:
         "public_url": "https://scintilla.test.invalid/mcp",
         "auth": AuthSettings(**auth),
         "fhir": prod_fhir(),
+        "db": DbSettings(url=SecretStr("postgresql://app@db.test.invalid/scintilla")),
     }
 
 
@@ -118,7 +119,14 @@ def test_secrets_not_in_repr() -> None:
     assert "unit-test-static-token" not in text
 
 
-def test_main_refuses_to_start_outside_dev(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_missing_db_refused_in_prod() -> None:
+    overrides = prod_overrides()
+    overrides["db"] = DbSettings()
+    with pytest.raises(ValidationError, match=r"db.url"):
+        make_settings(**overrides)
+
+
+def test_main_refuses_to_start_outside_dev_without_db(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("SCINTILLA_ENV", "prod")
     monkeypatch.setenv("SCINTILLA_PUBLIC_URL", "https://scintilla.test.invalid/mcp")
     monkeypatch.setenv("SCINTILLA_AUTH__ISSUER", "https://idp.test.invalid/realms/test")

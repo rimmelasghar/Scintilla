@@ -14,5 +14,8 @@ Every AI access to health data must be accountable to a DPO and an auditor. An a
 - The store interface exposes `append` only.
 
 ## Consequences
-- v0.1 ships `InMemoryAuditStore` only. A non-durable trail is not an audit trail, so `python -m scintilla` refuses to start outside `ENV=dev`.
-- The Postgres store (next slice) needs INSERT-only grants, covered by a test. It must also serialise appends (advisory lock or a chain-head row) so concurrent replicas can't fork the chain.
+- `PostgresAuditStore` (asyncpg) serialises appends with `pg_advisory_xact_lock`, so concurrent replicas extend one chain instead of forking it.
+- The app role gets `SELECT, INSERT` only, and a trigger rejects `UPDATE`, `DELETE` and `TRUNCATE` for every role (ADR-0007). Integration tests check both.
+- `python -m scintilla.audit.verify` re-checks the whole chain. It exits with code 1 and reports the first bad sequence.
+- `python -m scintilla.audit.export` streams FHIR `AuditEvent` NDJSON that holds no clinical payloads.
+- `InMemoryAuditStore` is allowed only in `ENV=dev`. Outside dev, settings validation requires `SCINTILLA_DB__URL`.
