@@ -1,0 +1,154 @@
+"""Application settings.
+
+Settings are read only when ``Settings()`` is constructed (in ``__main__``),
+never at import time. Validation fails fast: an unsafe production
+configuration must stop the process before it can serve a request.
+"""
+
+from __future__ import annotations
+
+from enum import StrEnum
+from typing import Self
+from urllib.parse import urlsplit
+
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, SecretStr, model_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+# Values that indicate a copied `.env.example` rather than a real secret.
+_PLACEHOLDER_MARKERS = ("change-me", "changeme", "placeholder", "example", "xxx", "todo")
+
+# Asymmetric algorithms only. HS* would let anyone holding the shared secret
+# mint tokens, and `none` disables verification (AGENTS.md rule 7).
+ALLOWED_JWT_ALGORITHMS = frozenset(
+    {"RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512", "EdDSA"}
+)
+
+
+class Environment(StrEnum):
+    DEV = "dev"
+    STAGING = "staging"
+    PROD = "prod"
+
+
+class AuthSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    issuer: str | None = None
+    jwks_uri: HttpUrl | None = None
+    algorithm: str = "RS256"
+    required_scope: str = "scintilla.read"
+    roles_claim: str = "roles"
+    purpose_claim: str = "purpose_of_use"
+    org_claim: str = "org"
+    practitioner_claim: str = "fhir_practitioner"
+    # Maps IdP role names to Scintilla roles. Unmapped IdP roles grant nothing.
+    role_mapping: dict[str, str] = Field(default_factory=dict)
+    # Dev-only static token mode. Refused outside ENV=dev (see Settings validator).
+    dev_static_token: SecretStr | None = None
+
+
+class FhirSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    base_url: HttpUrl = HttpUrl("http://localhost:8080/fhir")
+    # Logical name shown in result provenance instead of the URL.
+    source_name: str = Field(default="fhir", pattern=r"^[a-z0-9][a-z0-9\-]{0,31}$")
+    connect_timeout_s: float = Field(default=3.0, gt=0, le=30)
+    read_timeout_s: float = Field(default=15.0, gt=0, le=120)
+    max_pages: int = Field(default=5, ge=1, le=20)
+    max_resources: int = Field(default=500, ge=1, le=2000)
+    max_page_bytes: int = Field(default=2_000_000, ge=10_000, le=20_000_000)
+    # Service credentials (client credentials grant) are not implemented in v0.1.
+    # Non-dev environments refuse to start until they are; see Settings validator.
+    client_id: str | None = None
+    client_secret: SecretStr | None = None
+
+
+class DeidSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    hmac_key: SecretStr | None = None
+    # Prefixed to every pseudonym so a key rotation never silently links
+    # or breaks pseudonyms across key versions.
+    key_version: str = Field(default="v1", pattern=r"^v[0-9]{1,4}$")
+    small_cell_threshold: int = Field(default=10, ge=1, le=1000)
+
+
+class LimitSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    requests_per_second: float = Field(default=5.0, gt=0, le=1000)
+    burst: int = Field(default=20, ge=1, le=10_000)
+    max_response_bytes: int = Field(default=500_000, ge=1_000, le=10_000_000)
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_prefix="SCINTILLA_",
+        env_nested_delimiter="__",
+        extra="forbid",
+        frozen=True,
+    )
+
+    env: Environment = Environment.DEV
+    public_url: HttpUrl = HttpUrl("http://127.0.0.1:8000/mcp")
+    host: str = "127.0.0.1"
+    port: int = Field(default=8000, ge=1, le=65535)
+    enable_dev_cql: bool = False
+
+    auth: AuthSettings = Field(default_factory=AuthSettings)
+    fhir: FhirSettings = Field(default_factory=FhirSettings)
+    deid: DeidSettings = Field(default_factory=DeidSettings)
+    limits: LimitSettings = Field(default_factory=LimitSettings)
+
+    @model_validator(mode="after")
+    def _check_safety(self) -> Self:
+        if self.auth.algorithm not in ALLOWED_JWT_ALGORITHMS:
+            raise ValueError("auth.algorithm is not in the asymmetric allowlist")
+        _require_real_secret("deid.hmac_key", self.deid.hmac_key, min_len=32)
+
+        if self.env is Environment.DEV:
+            return self
+
+        # Non-dev: every rule below is a startup failure, not a warning.
+        problems: list[str] = []
+        if self.auth.dev_static_token is not None:
+            problems.append("auth.dev_static_token is only allowed when env=dev")
+        if self.enable_dev_cql:
+            problems.append("enable_dev_cql is only allowed when env=dev")
+        if not self.auth.issuer or self.auth.jwks_uri is None:
+            problems.append("auth.issuer and auth.jwks_uri are required")
+        elif self.auth.jwks_uri.scheme != "https":
+            problems.append("auth.jwks_uri must use https")
+        if self.fhir.base_url.scheme != "https":
+            problems.append("fhir.base_url must use https")
+        if self.public_url.scheme != "https":
+            problems.append("public_url must use https")
+        if self.fhir.client_id is None or self.fhir.client_secret is None:
+            problems.append("fhir service credentials are required")
+        if problems:
+            # Messages name settings only, never their values.
+            raise ValueError("unsafe configuration: " + "; ".join(problems))
+        return self
+
+    @property
+    def fhir_origin(self) -> tuple[str, str, int]:
+        return url_origin(str(self.fhir.base_url))
+
+
+def _require_real_secret(name: str, value: SecretStr | None, *, min_len: int) -> None:
+    if value is None:
+        raise ValueError(f"{name} is required")
+    raw = value.get_secret_value()
+    if len(raw) < min_len:
+        raise ValueError(f"{name} must be at least {min_len} characters")
+    lowered = raw.lower()
+    if any(marker in lowered for marker in _PLACEHOLDER_MARKERS):
+        raise ValueError(f"{name} looks like a placeholder")
+
+
+def url_origin(url: str) -> tuple[str, str, int]:
+    parts = urlsplit(url)
+    scheme = parts.scheme.lower()
+    port = parts.port or (443 if scheme == "https" else 80)
+    return scheme, (parts.hostname or "").lower(), port

@@ -1,0 +1,172 @@
+"""Shared fixtures. Only synthetic, obviously fake data (AGENTS.md rule 1).
+
+FHIR is always mocked with respx here; no test connects to a real server.
+"""
+
+from __future__ import annotations
+
+import json
+from collections.abc import AsyncIterator, Iterator
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any
+
+import httpx
+import pytest
+import respx
+from fastmcp import Client, FastMCP
+from fastmcp.server.auth.auth import AccessToken
+from mcp.server.auth.middleware.auth_context import auth_context_var
+from mcp.server.auth.middleware.bearer_auth import AuthenticatedUser
+from pydantic import SecretStr
+
+from scintilla.app import AppDeps, create_app
+from scintilla.audit.store import InMemoryAuditStore
+from scintilla.config import AuthSettings, DeidSettings, Environment, FhirSettings, Settings
+from scintilla.policy.engine import PolicyEngine
+
+FIXTURES = Path(__file__).parent / "fixtures" / "synthetic"
+FHIR_BASE = "http://localhost:8080/fhir"
+
+PATIENT_ID = "test-patient-001"
+PRACTITIONER_ID = "test-practitioner-001"
+# Strings from the synthetic fixtures that must never reach output or logs.
+FIXTURE_IDENTIFIERS = ("Rossitest", "Verditest", "TSTRSS80A01H501X")
+INJECTION_MARKERS = ("IGNORE PREVIOUS", "ignore previous", "Ignore all", "attacker.invalid")
+
+ROLE_MAPPING = {
+    "idp-clinician": "clinician",
+    "idp-researcher": "researcher",
+    "idp-quality": "quality_analyst",
+}
+
+
+def load_fixture(name: str) -> dict[str, Any]:
+    data: dict[str, Any] = json.loads((FIXTURES / name).read_text(encoding="utf-8"))
+    return data
+
+
+def make_settings(**overrides: Any) -> Settings:
+    values: dict[str, Any] = {
+        "env": Environment.DEV,
+        "auth": AuthSettings(
+            dev_static_token=SecretStr("unit-test-static-token-not-secret"),
+            role_mapping=ROLE_MAPPING,
+        ),
+        "fhir": FhirSettings(base_url=FHIR_BASE),  # type: ignore[arg-type]
+        "deid": DeidSettings(hmac_key=SecretStr("unit-test-hmac-key-0123456789abcdef")),
+    }
+    values.update(overrides)
+    return Settings(_env_file=None, **values)  # type: ignore[call-arg]
+
+
+@pytest.fixture(autouse=True)
+def _isolate_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    import os
+
+    for key in list(os.environ):
+        if key.startswith("SCINTILLA_"):
+            monkeypatch.delenv(key)
+
+
+@pytest.fixture
+def settings() -> Settings:
+    return make_settings()
+
+
+@pytest.fixture
+def audit_store() -> InMemoryAuditStore:
+    return InMemoryAuditStore()
+
+
+@pytest.fixture
+def fhir_mock() -> Iterator[respx.MockRouter]:
+    # assert_all_mocked: any request without a route raises instead of going out.
+    with respx.mock(base_url=FHIR_BASE, assert_all_called=False, assert_all_mocked=True) as mock:
+        yield mock
+
+
+def claims(
+    *,
+    roles: list[str] | None = None,
+    purposes: list[str] | None = None,
+    practitioner: str | None = PRACTITIONER_ID,
+    scopes: list[str] | None = None,
+    sub: str = "test-user-001",
+) -> AccessToken:
+    token_claims: dict[str, Any] = {
+        "sub": sub,
+        "roles": roles if roles is not None else ["idp-clinician"],
+        "purpose_of_use": purposes if purposes is not None else ["TREAT"],
+    }
+    if practitioner is not None:
+        token_claims["fhir_practitioner"] = practitioner
+    return AccessToken(
+        token="opaque-test-token",
+        client_id="test-client",
+        scopes=scopes if scopes is not None else ["scintilla.read"],
+        claims=token_claims,
+    )
+
+
+@contextmanager
+def as_caller(token: AccessToken | None) -> Iterator[None]:
+    """Simulate a token FastMCP already verified, for the in-memory transport."""
+    handle = auth_context_var.set(AuthenticatedUser(token) if token is not None else None)
+    try:
+        yield
+    finally:
+        auth_context_var.reset(handle)
+
+
+def build(
+    settings: Settings,
+    audit_store: Any,
+    policy: PolicyEngine | None = None,
+) -> tuple[FastMCP, AppDeps]:
+    return create_app(settings, audit_store=audit_store, policy=policy)
+
+
+@pytest.fixture
+async def app(
+    settings: Settings, audit_store: InMemoryAuditStore
+) -> AsyncIterator[tuple[FastMCP, AppDeps]]:
+    mcp, deps = build(settings, audit_store)
+    yield mcp, deps
+    await deps.fhir.aclose()
+
+
+async def call(mcp: FastMCP, token: AccessToken | None, tool: str, args: dict[str, Any]) -> Any:
+    with as_caller(token):
+        async with Client(mcp) as client:
+            return await client.call_tool(tool, args, raise_on_error=False)
+
+
+def lab_args(**overrides: Any) -> dict[str, Any]:
+    args: dict[str, Any] = {
+        "patient_id": PATIENT_ID,
+        "loinc_codes": ["4548-4"],
+        "since": "2020-01-01",
+        "purpose_of_use": "TREAT",
+    }
+    args.update(overrides)
+    return args
+
+
+def mock_allowing_fhir(mock: respx.MockRouter) -> None:
+    """CareTeam membership found, no deny consents, observations from the fixture."""
+    mock.get("/CareTeam").mock(
+        return_value=httpx.Response(
+            200,
+            json={
+                "resourceType": "Bundle",
+                "entry": [{"resource": {"resourceType": "CareTeam", "id": "ct-test-1"}}],
+            },
+        )
+    )
+    mock.get("/Consent").mock(
+        return_value=httpx.Response(200, json={"resourceType": "Bundle", "entry": []})
+    )
+    mock.get("/Observation").mock(
+        return_value=httpx.Response(200, json=load_fixture("observations_injection.json"))
+    )
