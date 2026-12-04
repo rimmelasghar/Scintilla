@@ -85,7 +85,7 @@ All tools are read-only (`readOnlyHint: true`, `idempotentHint: true`, `openWorl
 | `get_patient_summary` | Gender, birth date (year only when pseudonymised), deceased flag, up to 20 active conditions, allergies and prescriptions | `scintilla.read` | clinician → identified · researcher → pseudonymised |
 | `get_lab_history` | Lab results by LOINC code and date range: value, UCUM unit, interpretation, date, status | `scintilla.read` | clinician → identified · researcher → pseudonymised |
 | `get_conditions` | Problem list (ICD-9-CM, ICD-10, SNOMED CT), clinical status, onset and abatement | `scintilla.read` | clinician → identified · researcher → pseudonymised |
-| `get_medications` | Prescriptions (ATC, RxNorm, SNOMED CT), status, date authored | `scintilla.read` | clinician → identified · researcher → pseudonymised |
+| `get_medications` | Prescriptions and medication statements (ATC, RxNorm, SNOMED CT), status, date | `scintilla.read` | clinician → identified · researcher → pseudonymised |
 | `get_encounters` | Encounter timeline: class, type, status, start and end | `scintilla.read` | clinician → identified · researcher → pseudonymised |
 | `list_quality_measures` | The measures approved to run on this server | `scintilla.aggregate` | aggregate only |
 | `evaluate_quality_measure` | Population counts and score for one approved measure over a period of up to 3 years, with small cells suppressed | `scintilla.aggregate` | aggregate only |
