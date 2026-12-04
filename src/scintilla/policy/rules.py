@@ -6,8 +6,11 @@ Both fail closed: missing data or an upstream error means "no".
 from __future__ import annotations
 
 from scintilla.auth.principal import Principal
+from scintilla.config import ConsentSettings
 from scintilla.fhir import queries
 from scintilla.fhir.client import FhirClient
+from scintilla.policy import consent as consent_rules
+from scintilla.policy.consent import ConsentResult
 from scintilla.policy.models import PurposeOfUse
 
 
@@ -35,24 +38,20 @@ class CareTeamRelationship:
 
 
 class FhirConsentChecker:
-    """Denies when any active Consent for the patient has a top-level `deny` provision.
+    """Evaluates the patient's active Consents with FSE 2.0 semantics (policy/consent.py)."""
 
-    v0.1 is deliberately coarse: a deny provision blocks every purpose. Purpose-
-    and actor-specific provisions, and FSE opposition flags, come in a later slice.
-    """
-
-    def __init__(self, fhir: FhirClient) -> None:
+    def __init__(self, fhir: FhirClient, settings: ConsentSettings) -> None:
         self._fhir = fhir
+        self._settings = settings
 
-    async def permits(self, patient_id: str, purpose: PurposeOfUse) -> bool:
+    async def evaluate(self, patient_id: str, purpose: PurposeOfUse) -> ConsentResult:
         result = await self._fhir.search(
-            "Consent", queries.active_consents(patient_id=patient_id), max_resources=50
+            "Consent",
+            queries.active_consents(patient_id=patient_id, count=self._settings.max_consents),
+            max_resources=self._settings.max_consents,
         )
         if result.truncated:
             # Couldn't see every consent, so can't prove there is no opposition.
-            return False
-        for consent in result.resources:
-            provision = consent.get("provision")
-            if isinstance(provision, dict) and provision.get("type") == "deny":
-                return False
-        return True
+            return ConsentResult(permitted=False)
+        # ConsentError propagates: the engine turns any checker error into a deny.
+        return consent_rules.evaluate(result.resources, purpose, self._settings)

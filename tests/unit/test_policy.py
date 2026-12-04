@@ -3,6 +3,7 @@ from __future__ import annotations
 import pytest
 
 from scintilla.auth.principal import Principal
+from scintilla.policy.consent import ConsentResult
 from scintilla.policy.engine import PolicyRequest, RuleBasedPolicy
 from scintilla.policy.models import DisclosureLevel, PurposeOfUse, ReasonCode, Role
 from scintilla.tools.observations import SPEC
@@ -24,8 +25,8 @@ class Consent:
     def __init__(self, result: bool) -> None:
         self.result = result
 
-    async def permits(self, patient_id: str, purpose: PurposeOfUse) -> bool:
-        return self.result
+    async def evaluate(self, patient_id: str, purpose: PurposeOfUse) -> ConsentResult:
+        return ConsentResult(permitted=self.result)
 
 
 def principal(

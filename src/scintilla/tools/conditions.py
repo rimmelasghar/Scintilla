@@ -7,6 +7,7 @@ from enum import StrEnum
 from mcp_types import ToolAnnotations
 from pydantic import BaseModel, ConfigDict, Field
 
+from scintilla.deid.obscuring import visible
 from scintilla.deid.sanitize import generalise_date, safe_fhir_id
 from scintilla.fhir import queries
 from scintilla.fhir.access import as_dict, first_code
@@ -110,7 +111,10 @@ async def get_conditions(params: GetConditionsInput, ctx: ToolContext) -> Condit
     )
     items = [
         c
-        for c in (project_condition(r, ctx, ctx.disclosure_level) for r in result.resources)
+        for c in (
+            project_condition(r, ctx, ctx.disclosure_level)
+            for r in visible(result.resources, ctx.obscured)
+        )
         if c is not None
     ]
     return ConditionList(

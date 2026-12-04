@@ -104,6 +104,19 @@ class DeidSettings(BaseModel):
     small_cell_threshold: int = Field(default=10, ge=1, le=1000)
 
 
+class ConsentSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    # opt_out: access unless the patient opposed it (FSE 2.0 default).
+    # opt_in: treatment access also needs an explicit consultation consent.
+    mode: Literal["opt_out", "opt_in"] = "opt_out"
+    # Consent.category coding that marks the FSE consultation consent.
+    consultation_system: str = "http://loinc.org"
+    consultation_code: str = "59284-0"
+    # More active consents than this for one patient can't be checked: deny.
+    max_consents: int = Field(default=50, ge=1, le=500)
+
+
 class CqlSettings(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -166,6 +179,7 @@ class Settings(BaseSettings):
     fhir: FhirSettings = Field(default_factory=FhirSettings)
     deid: DeidSettings = Field(default_factory=DeidSettings)
     cql: CqlSettings = Field(default_factory=CqlSettings)
+    consent: ConsentSettings = Field(default_factory=ConsentSettings)
     db: DbSettings = Field(default_factory=DbSettings)
     redis: RedisSettings = Field(default_factory=RedisSettings)
     limits: LimitSettings = Field(default_factory=LimitSettings)

@@ -1,6 +1,6 @@
 # Tool reference
 
-Every tool is read-only, authorized by the policy engine and audited. Each tool's contract is its `ToolSpec` in `src/scintilla/tools/`, and registration fails when any declaration is missing.
+Every tool is read-only, authorized by the policy engine and audited. Patient-scoped tools also apply the patient's FSE choices (ADR-0010): an opposition to the purpose denies the call with `consent_denied`, and obscured records, codes or confidentiality labels are removed from results without any marker. Each tool's contract is its `ToolSpec` in `src/scintilla/tools/`, and registration fails when any declaration is missing.
 
 ## `get_lab_history`
 
