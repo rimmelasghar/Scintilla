@@ -84,6 +84,27 @@ def test_plain_http_token_url_refused_in_prod() -> None:
         make_settings(**overrides)
 
 
+def test_private_key_jwt_accepted_in_prod() -> None:
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+
+    key = ec.generate_private_key(ec.SECP384R1())
+    key_pem = key.private_bytes(
+        serialization.Encoding.PEM,
+        serialization.PrivateFormat.PKCS8,
+        serialization.NoEncryption(),
+    ).decode()
+    overrides = prod_overrides()
+    overrides["fhir"] = prod_fhir(
+        auth_mode="private_key_jwt",
+        client_secret=None,
+        private_key=SecretStr(key_pem),
+        key_id="prod-key-1",
+        signing_algorithm="ES384",
+    )
+    assert make_settings(**overrides).fhir.auth_mode == "private_key_jwt"
+
+
 def test_client_credentials_need_all_parts() -> None:
     with pytest.raises(ValidationError, match="client_credentials"):
         prod_fhir(client_secret=None)
