@@ -107,7 +107,7 @@ Every result carries a `provenance` block: source name, retrieval time, disclosu
 | Leakage via errors and logs | Opaque errors with a correlation ID; no identifiers in logs (tested); HTTP client URL logging suppressed |
 | Arbitrary CQL | Approved registry only, the Library hash checked before each run, population reports only |
 
-Each control is covered by the security test suite in [`tests/security/`](tests/security/). To report a vulnerability, open a private [security advisory](https://github.com/rimmelasghar/Scintilla/security/advisories/new). Don't open a public issue.
+Each control is covered by the security test suite in [`tests/security/`](tests/security/). To report a vulnerability, contact the maintainers privately. Don't open a public issue.
 
 ## Quickstart
 
@@ -325,4 +325,4 @@ Scintilla is not a medical device. It is not intended for diagnosis or treatment
 
 ## License
 
-TBD
+Apache License 2.0. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).
