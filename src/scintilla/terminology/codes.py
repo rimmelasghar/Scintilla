@@ -23,8 +23,11 @@ class CodeSystem(StrEnum):
     ATC = "ATC"
     RXNORM = "RXNORM"
     ACT_CODE = "ACT_CODE"
+    AIC = "AIC"  # Italian medicinal product authorisation code (AIFA)
 
 
+# International defaults. Deployments get theirs from a regional profile
+# (scintilla.profiles), which may add national URIs for the same systems.
 SYSTEM_URIS: dict[str, CodeSystem] = {
     "http://loinc.org": CodeSystem.LOINC,
     "http://snomed.info/sct": CodeSystem.SNOMED_CT,
@@ -43,6 +46,7 @@ CODE_PATTERNS: dict[CodeSystem, re.Pattern[str]] = {
     CodeSystem.ICD10: re.compile(r"^[A-Z][0-9]{2}(?:\.[0-9A-Z]{1,4})?$"),
     CodeSystem.ATC: re.compile(r"^[A-Z](?:[0-9]{2}(?:[A-Z](?:[A-Z](?:[0-9]{2})?)?)?)?$"),
     CodeSystem.RXNORM: re.compile(r"^[0-9]{1,9}$"),
+    CodeSystem.AIC: re.compile(r"^[0-9]{6,9}$"),
     CodeSystem.ACT_CODE: re.compile(r"^[A-Z]{2,10}$"),
 }
 
@@ -112,6 +116,7 @@ LABELS: dict[CodeSystem, dict[str, Label]] = {
         "J01CA04": Label("Amoxicillina", "Amoxicillin"),
         "H03AA01": Label("Levotiroxina", "Levothyroxine"),
     },
+    CodeSystem.AIC: {},
     CodeSystem.RXNORM: {
         "314076": Label("Lisinopril 10 mg compresse", "Lisinopril 10 MG Oral Tablet"),
         "197361": Label("Amlodipina 5 mg compresse", "Amlodipine 5 MG Oral Tablet"),
@@ -155,27 +160,52 @@ def coded(system: CodeSystem, code: object) -> CodedValue | None:
     return CodedValue(system=system, code=code, label_it=label.it, label_en=label.en)
 
 
+class Terminology:
+    """Maps coding-system URIs to Scintilla code systems. ``display``/``text`` are never read."""
+
+    def __init__(self, uris: dict[str, CodeSystem]) -> None:
+        self._uris = dict(uris)
+
+    def system_for(self, uri: object) -> CodeSystem | None:
+        return self._uris.get(uri) if isinstance(uri, str) else None
+
+    def uris_for(self, system: CodeSystem) -> list[str]:
+        return [uri for uri, s in self._uris.items() if s is system]
+
+    def from_coding(
+        self, coding: object, allowed: frozenset[CodeSystem] | None = None
+    ) -> CodedValue | None:
+        if not isinstance(coding, dict):
+            return None
+        system = self.system_for(coding.get("system"))
+        if system is None or (allowed is not None and system not in allowed):
+            return None
+        return coded(system, coding.get("code"))
+
+    def from_concept(
+        self, concept: object, allowed: frozenset[CodeSystem] | None = None
+    ) -> CodedValue | None:
+        """First recognised coding of a CodeableConcept."""
+        if not isinstance(concept, dict):
+            return None
+        codings = concept.get("coding")
+        if not isinstance(codings, list):
+            return None
+        for coding in codings:
+            value = self.from_coding(coding, allowed)
+            if value is not None:
+                return value
+        return None
+
+
+INTERNATIONAL = Terminology(SYSTEM_URIS)
+
+
 def from_coding(coding: object, allowed: frozenset[CodeSystem] | None = None) -> CodedValue | None:
-    """Project one FHIR Coding. ``display`` is never read."""
-    if not isinstance(coding, dict):
-        return None
-    system = SYSTEM_URIS.get(coding.get("system", ""))
-    if system is None or (allowed is not None and system not in allowed):
-        return None
-    return coded(system, coding.get("code"))
+    return INTERNATIONAL.from_coding(coding, allowed)
 
 
 def from_concept(
     concept: object, allowed: frozenset[CodeSystem] | None = None
 ) -> CodedValue | None:
-    """First recognised coding of a CodeableConcept. ``text`` is never read."""
-    if not isinstance(concept, dict):
-        return None
-    codings = concept.get("coding")
-    if not isinstance(codings, list):
-        return None
-    for coding in codings:
-        value = from_coding(coding, allowed)
-        if value is not None:
-            return value
-    return None
+    return INTERNATIONAL.from_concept(concept, allowed)

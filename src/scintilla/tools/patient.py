@@ -8,7 +8,7 @@ person who does, so it can't be used to test whether someone is a patient.
 from __future__ import annotations
 
 from enum import StrEnum
-from typing import Annotated
+from typing import Annotated, Literal
 
 from mcp_types import ToolAnnotations
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints
@@ -19,12 +19,11 @@ from scintilla.fhir import queries
 from scintilla.fhir.client import FhirResource
 from scintilla.policy.models import DisclosureLevel, PurposeOfUse, Role, ToolPolicy
 from scintilla.registry import PROVENANCE_ALLOWLIST, Provenance, ToolContext, ToolSpec
-from scintilla.terminology.codes import CODED_VALUE_FIELDS, CodedValue, CodeSystem, from_concept
+from scintilla.terminology.codes import CODED_VALUE_FIELDS, CodedValue, CodeSystem
 from scintilla.tools.common import FhirId, identity, nested, provenance
 from scintilla.tools.conditions import ConditionItem, project_condition
 from scintilla.tools.medications import MEDICATION_INCLUDE, MedicationItem, project_medication
 
-CODICE_FISCALE_SYSTEM = "http://hl7.it/sid/codiceFiscale"
 _CF_PATTERN = (
     r"^[A-Z]{6}[0-9LMNPQRSTUV]{2}[ABCDEHLMPRST][0-9LMNPQRSTUV]{2}"
     r"[A-Z][0-9LMNPQRSTUV]{3}[A-Z]$"
@@ -43,7 +42,10 @@ class IdentifierType(StrEnum):
     CODICE_FISCALE = "CODICE_FISCALE"
 
 
-_IDENTIFIER_SYSTEMS = {IdentifierType.CODICE_FISCALE: CODICE_FISCALE_SYSTEM}
+# Identifier system URIs come from the regional profile (ADR-0012).
+_PROFILE_IDENTIFIERS: dict[IdentifierType, Literal["codice_fiscale"]] = {
+    IdentifierType.CODICE_FISCALE: "codice_fiscale"
+}
 
 
 # --- find_patient -----------------------------------------------------------
@@ -72,7 +74,8 @@ async def find_patient(params: FindPatientInput, ctx: ToolContext) -> PatientMat
     result = await ctx.fhir.search(
         "Patient",
         queries.patient_by_identifier(
-            system=_IDENTIFIER_SYSTEMS[params.identifier_type], value=params.identifier_value
+            system=ctx.profile.identifier_uri(_PROFILE_IDENTIFIERS[params.identifier_type]),
+            value=params.identifier_value,
         ),
         max_resources=2,
     )
@@ -207,7 +210,7 @@ def _deceased(patient: FhirResource) -> bool | None:
 
 def _allergy(resource: FhirResource, ctx: ToolContext) -> AllergyItem | None:
     raw_id = safe_fhir_id(resource.get("id"))
-    substance = from_concept(
+    substance = ctx.terminology.from_concept(
         resource.get("code"), frozenset({CodeSystem.SNOMED_CT, CodeSystem.ATC, CodeSystem.RXNORM})
     )
     if raw_id is None or substance is None:

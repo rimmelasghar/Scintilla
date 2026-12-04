@@ -45,6 +45,13 @@ config:
     burst: 20
     maxResponseBytes: 500000
 
+# Regional HL7 Italia / FSE profile (ADR-0012). Outside dev every entry must be
+# confirmed or the pod refuses to start. Put the confirmed profile JSON in a
+# ConfigMap and name it here; empty uses the packaged national base (dev only).
+regionalProfile:
+  configMap: ""
+  key: profile.json
+
 # Name of an existing Secret holding these keys (only those your auth mode needs):
 #   SCINTILLA_DEID__HMAC_KEY, SCINTILLA_DB__URL, SCINTILLA_DB__MIGRATION_URL,
 #   SCINTILLA_REDIS__URL, SCINTILLA_FHIR__PRIVATE_KEY or SCINTILLA_FHIR__CLIENT_SECRET

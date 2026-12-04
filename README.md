@@ -216,6 +216,7 @@ All settings are environment variables with the `SCINTILLA_` prefix, validated a
 | `SCINTILLA_DB__URL` / `__MIGRATION_URL` | Audit database as the app role (runtime) and as the schema owner (migrations) |
 | `SCINTILLA_REDIS__URL` | Shared rate-limit counters |
 | `SCINTILLA_DEID__HMAC_KEY`, `__KEY_VERSION` | Pseudonymisation key (at least 32 characters, from a secret manager) and its version prefix |
+| `SCINTILLA_PROFILE__PATH` | Regional HL7 Italia / FSE profile JSON. Every entry must be confirmed outside dev (ADR-0012). |
 | `SCINTILLA_CONSENT__MODE`, `__CONSULTATION_CODE` | `opt_out` (default) or `opt_in`, and the Consent category your regional FSE uses for consultation consent |
 | `SCINTILLA_DEID__SMALL_CELL_THRESHOLD` | k for small-cell suppression (default 10) |
 | `SCINTILLA_LIMITS__REQUESTS_PER_SECOND`, `__BURST`, `__MAX_RESPONSE_BYTES` | Rate and response-size limits |
@@ -253,6 +254,7 @@ The full procedure is in [`docs/deployment.md`](docs/deployment.md), with a hard
 | `python -m scintilla.audit.migrate` | Apply audit schema migrations (Alembic) |
 | `python -m scintilla.audit.verify` | Re-check the whole audit hash chain. Exits 1 and reports the first broken record if it finds tampering. |
 | `python -m scintilla.audit.export` | Stream the audit trail as FHIR `AuditEvent` NDJSON |
+| `python -m scintilla.profiles.probe` | Report which identifier and code-system URIs a region's test FHIR server uses (counts only), to confirm the regional profile |
 | `python -m scintilla.cql.validate` | Run each quality measure against its synthetic validation cohort (dev stack only) |
 | `python -m scintilla.fhir.jwks` | Print the public JWKS for SMART Backend Services registration |
 | `GET /healthz` | Liveness |
@@ -314,7 +316,8 @@ tests/                # unit, security and integration suites
 - [x] CQL quality measures from an approved registry (the bundled measure is a dev sample, not clinically validated)
 - [x] Container image, dev compose stack, CI
 - [x] FSE 2.0 consent semantics: opposition by purpose, oscuramento, opt-in consultation consent
-- [ ] HL7 Italia / FSE 2.0 profile-specific mappings, confirmed per region
+- [x] Regional HL7 Italia / FSE profiles with a conformance probe; production refuses unconfirmed mappings (ADR-0012)
+- [ ] **Per region:** confirm the profile with that region's FSE team using the probe report
 - [x] SMART Backend Services (`private_key_jwt`) for FHIR service auth
 - [x] Clinical validation gate for quality measures: `draft`/`validated` status, cohort-based validation harness in CI (ADR-0013)
 - [x] Draft PNE-style indicators: hip fracture surgery within 2 days, laparoscopic cholecystectomy stay under 3 days
