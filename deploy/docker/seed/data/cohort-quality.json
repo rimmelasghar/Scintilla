@@ -1,0 +1,1116 @@
+{
+ "resourceType": "Bundle",
+ "type": "transaction",
+ "entry": [
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "hip-01",
+    "gender": "female",
+    "birthDate": "1945-04-01",
+    "name": [
+     {
+      "family": "CoorteTest",
+      "given": [
+       "hip-01"
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/hip-01"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "enc-hip-01",
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "IMP"
+    },
+    "subject": {
+     "reference": "Patient/hip-01"
+    },
+    "period": {
+     "start": "2025-03-10T08:00:00Z"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Encounter/enc-hip-01"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-hip-01",
+    "subject": {
+     "reference": "Patient/hip-01"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-hip-01"
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://hl7.org/fhir/sid/icd-9-cm",
+       "code": "820.8"
+      }
+     ]
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Condition/cond-hip-01"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Procedure",
+    "id": "proc-hip-01",
+    "status": "completed",
+    "subject": {
+     "reference": "Patient/hip-01"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-hip-01"
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://hl7.org/fhir/sid/icd-9-cm",
+       "code": "79.35"
+      }
+     ]
+    },
+    "performedDateTime": "2025-03-11T14:00:00Z"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Procedure/proc-hip-01"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "hip-02",
+    "gender": "female",
+    "birthDate": "1953-02-01",
+    "name": [
+     {
+      "family": "CoorteTest",
+      "given": [
+       "hip-02"
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/hip-02"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "enc-hip-02",
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "IMP"
+    },
+    "subject": {
+     "reference": "Patient/hip-02"
+    },
+    "period": {
+     "start": "2025-04-02T09:00:00Z"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Encounter/enc-hip-02"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-hip-02",
+    "subject": {
+     "reference": "Patient/hip-02"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-hip-02"
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://hl7.org/fhir/sid/icd-9-cm",
+       "code": "820.8"
+      }
+     ]
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Condition/cond-hip-02"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Procedure",
+    "id": "proc-hip-02",
+    "status": "completed",
+    "subject": {
+     "reference": "Patient/hip-02"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-hip-02"
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://hl7.org/fhir/sid/icd-9-cm",
+       "code": "79.35"
+      }
+     ]
+    },
+    "performedDateTime": "2025-04-05T09:00:00Z"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Procedure/proc-hip-02"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "hip-03",
+    "gender": "female",
+    "birthDate": "1961-01-01",
+    "name": [
+     {
+      "family": "CoorteTest",
+      "given": [
+       "hip-03"
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/hip-03"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "enc-hip-03",
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "IMP"
+    },
+    "subject": {
+     "reference": "Patient/hip-03"
+    },
+    "period": {
+     "start": "2025-06-15T10:00:00Z"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Encounter/enc-hip-03"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-hip-03",
+    "subject": {
+     "reference": "Patient/hip-03"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-hip-03"
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://hl7.org/fhir/sid/icd-9-cm",
+       "code": "820.8"
+      }
+     ]
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Condition/cond-hip-03"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Procedure",
+    "id": "proc-hip-03",
+    "status": "completed",
+    "subject": {
+     "reference": "Patient/hip-03"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-hip-03"
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://hl7.org/fhir/sid/icd-9-cm",
+       "code": "79.15"
+      }
+     ]
+    },
+    "performedDateTime": "2025-06-16T06:00:00Z"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Procedure/proc-hip-03"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "hip-04",
+    "gender": "female",
+    "birthDate": "1940-05-05",
+    "name": [
+     {
+      "family": "CoorteTest",
+      "given": [
+       "hip-04"
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/hip-04"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "enc-hip-04",
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "AMB"
+    },
+    "subject": {
+     "reference": "Patient/hip-04"
+    },
+    "period": {
+     "start": "2025-05-20T10:00:00Z"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Encounter/enc-hip-04"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-hip-04",
+    "subject": {
+     "reference": "Patient/hip-04"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-hip-04"
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://hl7.org/fhir/sid/icd-9-cm",
+       "code": "820.8"
+      }
+     ]
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Condition/cond-hip-04"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Procedure",
+    "id": "proc-hip-04",
+    "status": "completed",
+    "subject": {
+     "reference": "Patient/hip-04"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-hip-04"
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://hl7.org/fhir/sid/icd-9-cm",
+       "code": "79.15"
+      }
+     ]
+    },
+    "performedDateTime": "2025-05-20T12:00:00Z"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Procedure/proc-hip-04"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "hip-05",
+    "gender": "female",
+    "birthDate": "1947-07-07",
+    "name": [
+     {
+      "family": "CoorteTest",
+      "given": [
+       "hip-05"
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/hip-05"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "enc-hip-05",
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "IMP"
+    },
+    "subject": {
+     "reference": "Patient/hip-05"
+    },
+    "period": {
+     "start": "2024-12-20T10:00:00Z"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Encounter/enc-hip-05"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-hip-05",
+    "subject": {
+     "reference": "Patient/hip-05"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-hip-05"
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://hl7.org/fhir/sid/icd-9-cm",
+       "code": "820.8"
+      }
+     ]
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Condition/cond-hip-05"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Procedure",
+    "id": "proc-hip-05",
+    "status": "completed",
+    "subject": {
+     "reference": "Patient/hip-05"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-hip-05"
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://hl7.org/fhir/sid/icd-9-cm",
+       "code": "79.15"
+      }
+     ]
+    },
+    "performedDateTime": "2024-12-21T10:00:00Z"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Procedure/proc-hip-05"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "hip-06",
+    "gender": "female",
+    "birthDate": "1935-08-08",
+    "name": [
+     {
+      "family": "CoorteTest",
+      "given": [
+       "hip-06"
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/hip-06"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "enc-hip-06",
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "IMP"
+    },
+    "subject": {
+     "reference": "Patient/hip-06"
+    },
+    "period": {
+     "start": "2025-07-01T07:00:00Z"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Encounter/enc-hip-06"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-hip-06",
+    "subject": {
+     "reference": "Patient/hip-06"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-hip-06"
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://hl7.org/fhir/sid/icd-9-cm",
+       "code": "820.8"
+      }
+     ]
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Condition/cond-hip-06"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "hip-07",
+    "gender": "female",
+    "birthDate": "1955-09-09",
+    "name": [
+     {
+      "family": "CoorteTest",
+      "given": [
+       "hip-07"
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/hip-07"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "enc-hip-07",
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "ACUTE"
+    },
+    "subject": {
+     "reference": "Patient/hip-07"
+    },
+    "period": {
+     "start": "2025-09-01T08:00:00Z"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Encounter/enc-hip-07"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-hip-07",
+    "subject": {
+     "reference": "Patient/hip-07"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-hip-07"
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://hl7.org/fhir/sid/icd-9-cm",
+       "code": "820.8"
+      }
+     ]
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Condition/cond-hip-07"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Procedure",
+    "id": "proc-hip-07",
+    "status": "completed",
+    "subject": {
+     "reference": "Patient/hip-07"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-hip-07"
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://hl7.org/fhir/sid/icd-9-cm",
+       "code": "79.15"
+      }
+     ]
+    },
+    "performedDateTime": "2025-09-03T08:00:00Z"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Procedure/proc-hip-07"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "hip-08",
+    "gender": "female",
+    "birthDate": "1950-10-10",
+    "name": [
+     {
+      "family": "CoorteTest",
+      "given": [
+       "hip-08"
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/hip-08"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "enc-hip-08",
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "IMP"
+    },
+    "subject": {
+     "reference": "Patient/hip-08"
+    },
+    "period": {
+     "start": "2025-10-10T22:00:00Z"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Encounter/enc-hip-08"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Condition",
+    "id": "cond-hip-08",
+    "subject": {
+     "reference": "Patient/hip-08"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-hip-08"
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://hl7.org/fhir/sid/icd-9-cm",
+       "code": "820.8"
+      }
+     ]
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Condition/cond-hip-08"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Procedure",
+    "id": "proc-hip-08",
+    "status": "completed",
+    "subject": {
+     "reference": "Patient/hip-08"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-hip-08"
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://hl7.org/fhir/sid/icd-9-cm",
+       "code": "81.51"
+      }
+     ]
+    },
+    "performedDateTime": "2025-10-11T08:00:00Z"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Procedure/proc-hip-08"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "chole-01",
+    "gender": "male",
+    "birthDate": "1970-01-01",
+    "name": [
+     {
+      "family": "CoorteTest",
+      "given": [
+       "chole-01"
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/chole-01"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "enc-chole-01",
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "IMP"
+    },
+    "subject": {
+     "reference": "Patient/chole-01"
+    },
+    "period": {
+     "start": "2025-05-01T07:00:00Z",
+     "end": "2025-05-03T11:00:00Z"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Encounter/enc-chole-01"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Procedure",
+    "id": "proc-chole-01",
+    "status": "completed",
+    "subject": {
+     "reference": "Patient/chole-01"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-chole-01"
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://hl7.org/fhir/sid/icd-9-cm",
+       "code": "51.23"
+      }
+     ]
+    },
+    "performedDateTime": "2025-05-01T09:00:00Z"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Procedure/proc-chole-01"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "chole-02",
+    "gender": "male",
+    "birthDate": "1970-01-01",
+    "name": [
+     {
+      "family": "CoorteTest",
+      "given": [
+       "chole-02"
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/chole-02"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "enc-chole-02",
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "IMP"
+    },
+    "subject": {
+     "reference": "Patient/chole-02"
+    },
+    "period": {
+     "start": "2025-05-10T07:00:00Z",
+     "end": "2025-05-13T11:00:00Z"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Encounter/enc-chole-02"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Procedure",
+    "id": "proc-chole-02",
+    "status": "completed",
+    "subject": {
+     "reference": "Patient/chole-02"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-chole-02"
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://hl7.org/fhir/sid/icd-9-cm",
+       "code": "51.23"
+      }
+     ]
+    },
+    "performedDateTime": "2025-05-10T09:00:00Z"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Procedure/proc-chole-02"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "chole-03",
+    "gender": "male",
+    "birthDate": "1970-01-01",
+    "name": [
+     {
+      "family": "CoorteTest",
+      "given": [
+       "chole-03"
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/chole-03"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "enc-chole-03",
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "IMP"
+    },
+    "subject": {
+     "reference": "Patient/chole-03"
+    },
+    "period": {
+     "start": "2025-06-01T07:00:00Z",
+     "end": "2025-06-02T11:00:00Z"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Encounter/enc-chole-03"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Procedure",
+    "id": "proc-chole-03",
+    "status": "completed",
+    "subject": {
+     "reference": "Patient/chole-03"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-chole-03"
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://hl7.org/fhir/sid/icd-9-cm",
+       "code": "51.22"
+      }
+     ]
+    },
+    "performedDateTime": "2025-06-01T09:00:00Z"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Procedure/proc-chole-03"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "chole-04",
+    "gender": "male",
+    "birthDate": "1970-01-01",
+    "name": [
+     {
+      "family": "CoorteTest",
+      "given": [
+       "chole-04"
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/chole-04"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "enc-chole-04",
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "SS"
+    },
+    "subject": {
+     "reference": "Patient/chole-04"
+    },
+    "period": {
+     "start": "2025-06-10T07:00:00Z",
+     "end": "2025-06-10T18:00:00Z"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Encounter/enc-chole-04"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Procedure",
+    "id": "proc-chole-04",
+    "status": "completed",
+    "subject": {
+     "reference": "Patient/chole-04"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-chole-04"
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://hl7.org/fhir/sid/icd-9-cm",
+       "code": "51.23"
+      }
+     ]
+    },
+    "performedDateTime": "2025-06-10T09:00:00Z"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Procedure/proc-chole-04"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "chole-05",
+    "gender": "male",
+    "birthDate": "1970-01-01",
+    "name": [
+     {
+      "family": "CoorteTest",
+      "given": [
+       "chole-05"
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/chole-05"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "enc-chole-05",
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "IMP"
+    },
+    "subject": {
+     "reference": "Patient/chole-05"
+    },
+    "period": {
+     "start": "2025-07-01T07:00:00Z",
+     "end": "2025-07-01T19:00:00Z"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Encounter/enc-chole-05"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Procedure",
+    "id": "proc-chole-05",
+    "status": "completed",
+    "subject": {
+     "reference": "Patient/chole-05"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-chole-05"
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://hl7.org/fhir/sid/icd-9-cm",
+       "code": "51.23"
+      }
+     ]
+    },
+    "performedDateTime": "2025-07-01T09:00:00Z"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Procedure/proc-chole-05"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Patient",
+    "id": "chole-06",
+    "gender": "male",
+    "birthDate": "1970-01-01",
+    "name": [
+     {
+      "family": "CoorteTest",
+      "given": [
+       "chole-06"
+      ]
+     }
+    ]
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Patient/chole-06"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Encounter",
+    "id": "enc-chole-06",
+    "status": "finished",
+    "class": {
+     "system": "http://terminology.hl7.org/CodeSystem/v3-ActCode",
+     "code": "IMP"
+    },
+    "subject": {
+     "reference": "Patient/chole-06"
+    },
+    "period": {
+     "start": "2026-01-05T07:00:00Z",
+     "end": "2026-01-06T11:00:00Z"
+    }
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Encounter/enc-chole-06"
+   }
+  },
+  {
+   "resource": {
+    "resourceType": "Procedure",
+    "id": "proc-chole-06",
+    "status": "completed",
+    "subject": {
+     "reference": "Patient/chole-06"
+    },
+    "encounter": {
+     "reference": "Encounter/enc-chole-06"
+    },
+    "code": {
+     "coding": [
+      {
+       "system": "http://hl7.org/fhir/sid/icd-9-cm",
+       "code": "51.23"
+      }
+     ]
+    },
+    "performedDateTime": "2026-01-05T09:00:00Z"
+   },
+   "request": {
+    "method": "PUT",
+    "url": "Procedure/proc-chole-06"
+   }
+  }
+ ]
+}

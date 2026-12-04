@@ -16,7 +16,7 @@ from redis.asyncio import Redis
 
 from scintilla.audit.store import AuditStore
 from scintilla.auth.verifier import build_verifier
-from scintilla.config import Settings
+from scintilla.config import Environment, Settings
 from scintilla.context import current_state
 from scintilla.cql.client import CqlEngine
 from scintilla.cql.registry import MeasureRegistry
@@ -147,7 +147,9 @@ def create_app(
         fhir=fhir,
         pseudonymizer=pseudonymizer,
         source=settings.fhir.source_name,
-        measures=MeasureRegistry.load(settings.cql.registry_path),
+        measures=MeasureRegistry.load(
+            settings.cql.registry_path, allow_drafts=settings.env is Environment.DEV
+        ),
         cql=CqlEngine(cql_client),
         small_cell_threshold=settings.deid.small_cell_threshold,
     )

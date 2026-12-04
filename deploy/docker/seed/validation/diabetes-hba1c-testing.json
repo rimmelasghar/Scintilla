@@ -1,0 +1,134 @@
+{
+  "measure_id": "diabetes-hba1c-testing",
+  "period_start": "2025-01-01",
+  "period_end": "2025-12-31",
+  "note": "Uses the dev seed patients (deploy/docker/seed/data/dev-patients.json).",
+  "cases": [
+    {
+      "patient": "dev-patient-001",
+      "expect": {
+        "initial-population": true,
+        "denominator": true,
+        "numerator": true
+      },
+      "why": "Type 2 diabetes; HbA1c in 2025."
+    },
+    {
+      "patient": "dev-patient-002",
+      "expect": {
+        "initial-population": true,
+        "denominator": true,
+        "numerator": false
+      },
+      "why": "Type 2 diabetes; no HbA1c in 2025."
+    },
+    {
+      "patient": "dev-patient-004",
+      "expect": {
+        "initial-population": true,
+        "denominator": true,
+        "numerator": true
+      },
+      "why": "Type 2 diabetes; HbA1c in 2025."
+    },
+    {
+      "patient": "dev-patient-005",
+      "expect": {
+        "initial-population": true,
+        "denominator": true,
+        "numerator": true
+      },
+      "why": "Type 2 diabetes; HbA1c in 2025."
+    },
+    {
+      "patient": "dev-patient-006",
+      "expect": {
+        "initial-population": true,
+        "denominator": true,
+        "numerator": true
+      },
+      "why": "Type 2 diabetes; HbA1c in 2025."
+    },
+    {
+      "patient": "dev-patient-007",
+      "expect": {
+        "initial-population": true,
+        "denominator": true,
+        "numerator": true
+      },
+      "why": "Type 2 diabetes; HbA1c in 2025."
+    },
+    {
+      "patient": "dev-patient-008",
+      "expect": {
+        "initial-population": true,
+        "denominator": true,
+        "numerator": true
+      },
+      "why": "Type 2 diabetes; HbA1c in 2025."
+    },
+    {
+      "patient": "dev-patient-009",
+      "expect": {
+        "initial-population": true,
+        "denominator": true,
+        "numerator": true
+      },
+      "why": "Type 2 diabetes; HbA1c in 2025."
+    },
+    {
+      "patient": "dev-patient-010",
+      "expect": {
+        "initial-population": true,
+        "denominator": true,
+        "numerator": true
+      },
+      "why": "Type 2 diabetes; HbA1c in 2025."
+    },
+    {
+      "patient": "dev-patient-011",
+      "expect": {
+        "initial-population": true,
+        "denominator": true,
+        "numerator": true
+      },
+      "why": "Type 2 diabetes; HbA1c in 2025."
+    },
+    {
+      "patient": "dev-patient-012",
+      "expect": {
+        "initial-population": true,
+        "denominator": true,
+        "numerator": false
+      },
+      "why": "Type 2 diabetes; no HbA1c in 2025."
+    },
+    {
+      "patient": "dev-patient-013",
+      "expect": {
+        "initial-population": true,
+        "denominator": true,
+        "numerator": false
+      },
+      "why": "Type 2 diabetes; no HbA1c in 2025."
+    },
+    {
+      "patient": "dev-patient-014",
+      "expect": {
+        "initial-population": true,
+        "denominator": true,
+        "numerator": false
+      },
+      "why": "Type 2 diabetes; no HbA1c in 2025."
+    },
+    {
+      "patient": "dev-patient-003",
+      "expect": {
+        "initial-population": false,
+        "denominator": false,
+        "numerator": false
+      },
+      "why": "No type 2 diabetes: excluded."
+    }
+  ]
+}

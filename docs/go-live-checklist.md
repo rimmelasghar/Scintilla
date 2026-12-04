@@ -36,7 +36,7 @@ Every item must be done and signed off before Scintilla touches real patient dat
 
 ## Clinical and regulatory
 
-- [ ] **(external)** Every quality measure in the registry clinically validated and reviewed. The bundled dev sample removed from the production registry.
+- [ ] **(external)** Every quality measure intended for production reviewed by at least two clinicians following [docs/quality-measures.md](quality-measures.md), with the harness passing and the registry entry set to `validated`. Production loads only `validated` measures, so drafts can't run there.
 - [ ] Intended-purpose statement unchanged: no diagnosis or treatment recommendations, so the system stays outside medical-device scope. **(external)** Regulatory review if any feature changes that.
 
 ## Operations

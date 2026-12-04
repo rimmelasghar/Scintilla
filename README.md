@@ -253,6 +253,7 @@ The full procedure is in [`docs/deployment.md`](docs/deployment.md), with a hard
 | `python -m scintilla.audit.migrate` | Apply audit schema migrations (Alembic) |
 | `python -m scintilla.audit.verify` | Re-check the whole audit hash chain. Exits 1 and reports the first broken record if it finds tampering. |
 | `python -m scintilla.audit.export` | Stream the audit trail as FHIR `AuditEvent` NDJSON |
+| `python -m scintilla.cql.validate` | Run each quality measure against its synthetic validation cohort (dev stack only) |
 | `python -m scintilla.fhir.jwks` | Print the public JWKS for SMART Backend Services registration |
 | `GET /healthz` | Liveness |
 | `GET /readyz` | Readiness of FHIR, the audit DB and Redis. Lists failing components by name only. |
@@ -315,7 +316,9 @@ tests/                # unit, security and integration suites
 - [x] FSE 2.0 consent semantics: opposition by purpose, oscuramento, opt-in consultation consent
 - [ ] HL7 Italia / FSE 2.0 profile-specific mappings, confirmed per region
 - [x] SMART Backend Services (`private_key_jwt`) for FHIR service auth
-- [ ] Clinically validated quality indicators (e.g. PNE-style)
+- [x] Clinical validation gate for quality measures: `draft`/`validated` status, cohort-based validation harness in CI (ADR-0013)
+- [x] Draft PNE-style indicators: hip fracture surgery within 2 days, laparoscopic cholecystectomy stay under 3 days
+- [ ] **Clinical sign-off:** reviewers validate the drafts using [docs/quality-measures.md](docs/quality-measures.md)
 - [x] Helm chart, deployment guide (on-prem and EU cloud), DPIA and Art. 30 templates, go-live checklist, load-test script
 
 ## Documentation

@@ -50,6 +50,7 @@ class MeasureInfo(BaseModel):
 
     id: str
     version: str
+    status: str = Field(description="validated, or draft (dev only, not for clinical use)")
     title_it: str
     title_en: str
     description: str
@@ -67,6 +68,7 @@ async def list_quality_measures(params: ListMeasuresInput, ctx: ToolContext) -> 
         MeasureInfo(
             id=m.id,
             version=m.version,
+            status=m.status.value,
             title_it=m.title_it,
             title_en=m.title_en,
             description=m.description,
