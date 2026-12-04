@@ -23,6 +23,8 @@ from scintilla.deid.projection import check_allowlist
 from scintilla.deid.pseudonymize import Pseudonymizer
 from scintilla.fhir.client import FhirClient
 from scintilla.policy.models import DisclosureLevel, PurposeOfUse, ToolPolicy
+from scintilla.profiles import RegionalProfile
+from scintilla.terminology.codes import Terminology
 
 PURPOSE_FIELD = "purpose_of_use"
 PROVENANCE_FIELD = "provenance"
@@ -61,6 +63,8 @@ class ToolRuntime:
     measures: MeasureRegistry
     cql: CqlEngine
     small_cell_threshold: int
+    profile: RegionalProfile
+    terminology: Terminology
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,6 +79,8 @@ class ToolContext:
     measures: MeasureRegistry
     cql: CqlEngine
     small_cell_threshold: int
+    profile: RegionalProfile
+    terminology: Terminology
     # Oscuramento from the policy decision; tools drop these before projecting.
     obscured: Obscured = NOTHING
 

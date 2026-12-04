@@ -23,7 +23,8 @@ Every item must be done and signed off before Scintilla touches real patient dat
 
 ## Patient choices (FSE 2.0)
 
-- [ ] **(external)** The regional FSE confirms how opposition, oscuramento and consultation consent appear as FHIR `Consent` resources, and the consent settings match (`mode`, `consultation_code`).
+- [ ] **(external)** Run `python -m scintilla.profiles.probe` against the region's test server. The regional FSE team reviews the report and confirms the regional profile (`confirmed_by` filled in). Scintilla won't start in `prod` until every entry is confirmed.
+- [ ] **(external)** The regional FSE confirms how opposition, oscuramento and consultation consent appear as FHIR `Consent` resources (the probe lists the shapes), and the consent settings match (`mode`, `consultation_code`).
 - [ ] Tested with real (synthetic-content) consents on the target FHIR server: opposition denies, oscuramento hides without a trace, and research-only opposition leaves treatment access alone.
 
 ## Data protection

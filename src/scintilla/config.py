@@ -117,6 +117,14 @@ class ConsentSettings(BaseModel):
     max_consents: int = Field(default=50, ge=1, le=500)
 
 
+class ProfileSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    # Regional HL7 Italia / FSE profile (JSON). Default: the packaged national base.
+    # Outside dev every entry must be confirmed (ADR-0012).
+    path: Path | None = None
+
+
 class CqlSettings(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -179,6 +187,7 @@ class Settings(BaseSettings):
     fhir: FhirSettings = Field(default_factory=FhirSettings)
     deid: DeidSettings = Field(default_factory=DeidSettings)
     cql: CqlSettings = Field(default_factory=CqlSettings)
+    profile: ProfileSettings = Field(default_factory=ProfileSettings)
     consent: ConsentSettings = Field(default_factory=ConsentSettings)
     db: DbSettings = Field(default_factory=DbSettings)
     redis: RedisSettings = Field(default_factory=RedisSettings)

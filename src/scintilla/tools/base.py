@@ -69,6 +69,8 @@ class GovernedTool(Tool):
             measures=rt.measures,
             cql=rt.cql,
             small_cell_threshold=rt.small_cell_threshold,
+            profile=rt.profile,
+            terminology=rt.terminology,
             obscured=Obscured(
                 refs=decision.obscured_refs,
                 codes=decision.obscured_codes,

@@ -36,7 +36,13 @@ def main() -> int:
         log.error("refusing to start: no durable audit store configured")
         return 2
 
-    mcp, _ = create_app(settings, audit_store=store)
+    from scintilla.app import UnsafeProfileError
+
+    try:
+        mcp, _ = create_app(settings, audit_store=store)
+    except UnsafeProfileError as exc:
+        log.error("refusing to start: %s", exc)
+        return 2
     # FastMCP 4.2.6 defaults Host/Origin protection to off; Scintilla always runs
     # it in strict mode (ARCHITECTURE.md §4.3, DNS-rebinding protection).
     mcp.run(

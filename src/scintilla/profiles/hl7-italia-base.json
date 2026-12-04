@@ -1,0 +1,35 @@
+{
+  "id": "hl7-italia-base",
+  "title": "HL7 Italia / FSE 2.0 base (national defaults)",
+  "version": "0.1.0",
+  "confirmed_by": null,
+  "identifiers": {
+    "codice_fiscale": {
+      "uri": "http://hl7.it/sid/codiceFiscale",
+      "status": "to_confirm",
+      "note": "HL7 Italia naming for the codice fiscale. Confirm the exact system your regional FSE/FHIR server uses with the conformance probe."
+    }
+  },
+  "code_systems": {
+    "LOINC": [{"uri": "http://loinc.org", "status": "confirmed", "note": "International standard URI."}],
+    "SNOMED_CT": [{"uri": "http://snomed.info/sct", "status": "confirmed", "note": "International standard URI."}],
+    "ICD9CM": [
+      {
+        "uri": "http://hl7.org/fhir/sid/icd-9-cm",
+        "status": "confirmed",
+        "note": "HL7 international URI. Italian SDO data may use a national ICD-9-CM URI or OID: add it in the regional profile after the probe."
+      }
+    ],
+    "ICD10": [{"uri": "http://hl7.org/fhir/sid/icd-10", "status": "confirmed", "note": "International standard URI."}],
+    "ATC": [{"uri": "http://www.whocc.no/atc", "status": "confirmed", "note": "WHO ATC standard URI."}],
+    "RXNORM": [{"uri": "http://www.nlm.nih.gov/research/umls/rxnorm", "status": "confirmed", "note": "Used by Synthea test data; rarely present in Italian systems."}],
+    "ACT_CODE": [{"uri": "http://terminology.hl7.org/CodeSystem/v3-ActCode", "status": "confirmed", "note": "HL7 terminology standard URI."}],
+    "AIC": [
+      {
+        "uri": "urn:oid:2.16.840.1.113883.2.9.6.1.5",
+        "status": "to_confirm",
+        "note": "Believed to be the HL7 Italia OID for AIFA AIC codes. Verify against the regional server and the current HL7 Italia IG; remove this entry if the region does not code medicines with AIC."
+      }
+    ]
+  }
+}

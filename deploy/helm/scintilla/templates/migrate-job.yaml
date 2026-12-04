@@ -43,9 +43,11 @@ spec:
           volumeMounts:
             - name: tmp
               mountPath: /tmp
+            {{- include "scintilla.profileVolumeMount" . | nindent 12 }}
       volumes:
         - name: tmp
           emptyDir:
             medium: Memory
             sizeLimit: 16Mi
+        {{- include "scintilla.profileVolume" . | nindent 8 }}
 {{- end }}
