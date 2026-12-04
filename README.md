@@ -316,8 +316,6 @@ tests/                # unit, security and integration suites
 - [ ] Clinically validated quality indicators (e.g. PNE-style)
 - [ ] Helm chart, deployment guide (on-prem and EU cloud), DPIA template
 
-Known issue: with HAPI FHIR v8.0.0, the bundled dev measure evaluates to zero counts. Scintilla's side of the pipeline is verified end to end; the cause is in how HAPI's CQL engine fetches data.
-
 ## Documentation
 
 - [`docs/tools.md`](docs/tools.md): every tool's inputs, outputs, scopes, purposes and withheld fields

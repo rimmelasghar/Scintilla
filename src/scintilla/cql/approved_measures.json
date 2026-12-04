@@ -8,7 +8,7 @@
     "measure_url": "http://scintilla.dev/fhir/Measure/diabetes-hba1c-testing",
     "library_url": "http://scintilla.dev/fhir/Library/ScintillaDiabetesHbA1cTesting",
     "library_version": "0.1.0",
-    "library_sha256": "d1d62ae4f354471b4518c3bf880f07801773c8b0aa6c22f920efc885798723f4",
+    "library_sha256": "05ccae6418eb3d54f3f0953d737a68f95a1f02f2c09b9aa987eef5855bec0c45",
     "reviewer": "dev-sample (not clinically reviewed)",
     "approved_on": "2026-11-27"
   }
