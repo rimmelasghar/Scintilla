@@ -157,19 +157,24 @@ import asyncio
 from fastmcp import Client
 from fastmcp.client.transports import StreamableHttpTransport
 
+
 async def main() -> None:
     transport = StreamableHttpTransport(
         "http://127.0.0.1:8000/mcp",
         headers={"Authorization": "Bearer dev-only-static-token-0001"},
     )
     async with Client(transport) as client:
-        result = await client.call_tool("get_lab_history", {
-            "patient_id": "dev-patient-001",
-            "loinc_codes": ["4548-4"],          # HbA1c
-            "since": "2020-01-01",
-            "purpose_of_use": "TREAT",
-        })
+        result = await client.call_tool(
+            "get_lab_history",
+            {
+                "patient_id": "dev-patient-001",
+                "loinc_codes": ["4548-4"],  # HbA1c
+                "since": "2020-01-01",
+                "purpose_of_use": "TREAT",
+            },
+        )
         print(result.structured_content)
+
 
 asyncio.run(main())
 ```
