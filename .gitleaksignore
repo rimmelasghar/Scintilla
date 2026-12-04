@@ -1,0 +1,3 @@
+# Known-fake findings only. Each entry names one finding in one commit; justify every line.
+# Fake JWT literal in an early commit of the log-redaction test; the test now builds it at runtime.
+68eeafd4a6aec5242fdce9f920a338559fcfadfa:tests/security/test_log_redaction.py:jwt:11

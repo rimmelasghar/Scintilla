@@ -2,13 +2,28 @@
 
 from __future__ import annotations
 
+import base64
+import json
 import logging
 
 import pytest
 
 from scintilla.logs import REDACTED, install_redaction, redact
 
-FAKE_JWT = "eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiJ0ZXN0LXVzZXIifQ.c2lnbmF0dXJlLXRlc3Q"
+
+def _b64(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).rstrip(b"=").decode()
+
+
+# Built at runtime from obviously fake parts, so no token-shaped literal sits in
+# the repo for secret scanners to flag (AGENTS.md rule 18).
+FAKE_JWT = ".".join(
+    [
+        _b64(json.dumps({"alg": "none", "typ": "JWT"}).encode()),
+        _b64(json.dumps({"sub": "test-user"}).encode()),
+        _b64(b"not-a-real-signature"),
+    ]
+)
 
 
 @pytest.mark.parametrize(
