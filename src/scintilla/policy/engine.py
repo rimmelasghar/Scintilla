@@ -13,6 +13,7 @@ from typing import Protocol
 from pydantic import BaseModel, ConfigDict
 
 from scintilla.auth.principal import Principal
+from scintilla.policy.consent import ConsentResult
 from scintilla.policy.models import (
     Decision,
     DisclosureLevel,
@@ -65,7 +66,7 @@ class CareRelationshipChecker(Protocol):
 
 
 class ConsentChecker(Protocol):
-    async def permits(self, patient_id: str, purpose: PurposeOfUse) -> bool: ...
+    async def evaluate(self, patient_id: str, purpose: PurposeOfUse) -> ConsentResult: ...
 
 
 class DenyAllPolicy:
@@ -116,8 +117,17 @@ class RuleBasedPolicy:
             # whatever the purpose. Research access without one needs an ADR.
             if not await self._care.has_relationship(principal, req.patient_id):
                 return Decision.deny(ReasonCode.NO_CARE_RELATIONSHIP)
-            if not await self._consent.permits(req.patient_id, req.purpose):
+            consent = await self._consent.evaluate(req.patient_id, req.purpose)
+            if not consent.permitted:
                 return Decision.deny(ReasonCode.CONSENT_DENIED)
+            return Decision(
+                allow=True,
+                reason=ReasonCode.ALLOWED,
+                disclosure_level=level,
+                obscured_refs=consent.obscured_refs,
+                obscured_codes=consent.obscured_codes,
+                obscured_labels=consent.obscured_labels,
+            )
 
         return Decision(allow=True, reason=ReasonCode.ALLOWED, disclosure_level=level)
 

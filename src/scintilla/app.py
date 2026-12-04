@@ -155,7 +155,10 @@ def create_app(
         fhir=fhir,
         pseudonymizer=pseudonymizer,
         policy=policy
-        or RuleBasedPolicy(care=CareTeamRelationship(fhir), consent=FhirConsentChecker(fhir)),
+        or RuleBasedPolicy(
+            care=CareTeamRelationship(fhir),
+            consent=FhirConsentChecker(fhir, settings.consent),
+        ),
         audit_store=audit_store,
         specs=all_specs(),
         runtime=runtime,

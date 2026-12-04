@@ -9,6 +9,7 @@ from typing import Self
 from mcp_types import ToolAnnotations
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from scintilla.deid.obscuring import visible
 from scintilla.deid.sanitize import generalise_date, safe_fhir_id
 from scintilla.fhir import queries
 from scintilla.fhir.access import as_dict, as_list
@@ -118,7 +119,11 @@ async def get_encounters(params: GetEncountersInput, ctx: ToolContext) -> Encoun
         ),
         max_resources=params.limit,
     )
-    items = [e for e in (_project(r, ctx) for r in result.resources) if e is not None]
+    items = [
+        e
+        for e in (_project(r, ctx) for r in visible(result.resources, ctx.obscured))
+        if e is not None
+    ]
     return EncounterList(
         patient=identity(ctx, "patient", params.patient_id),
         encounters=items,

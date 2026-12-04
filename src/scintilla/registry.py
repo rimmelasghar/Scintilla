@@ -18,6 +18,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from scintilla.auth.principal import Principal
 from scintilla.cql.client import CqlEngine
 from scintilla.cql.registry import MeasureRegistry
+from scintilla.deid.obscuring import NOTHING, Obscured
 from scintilla.deid.projection import check_allowlist
 from scintilla.deid.pseudonymize import Pseudonymizer
 from scintilla.fhir.client import FhirClient
@@ -74,6 +75,8 @@ class ToolContext:
     measures: MeasureRegistry
     cql: CqlEngine
     small_cell_threshold: int
+    # Oscuramento from the policy decision; tools drop these before projecting.
+    obscured: Obscured = NOTHING
 
 
 # Handlers take their own input model and return their own output model; the
