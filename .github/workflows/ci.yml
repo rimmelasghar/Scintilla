@@ -52,6 +52,33 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+  helm:
+    name: helm chart lint and render
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      HELM_VERSION: v3.22.1
+      HELM_SHA256: 896cf63684a42a723d61c980369d6e588330927deb13676ca0d85006dd6da0ea
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: install pinned helm (checksum verified)
+        run: |
+          curl -fsSLo helm.tgz "https://get.helm.sh/helm-${HELM_VERSION}-linux-amd64.tar.gz"
+          echo "${HELM_SHA256}  helm.tgz" | sha256sum -c -
+          tar -xzf helm.tgz linux-amd64/helm
+          sudo mv linux-amd64/helm /usr/local/bin/helm
+      - run: helm lint deploy/helm/scintilla --strict
+      - name: render and check hardening
+        run: |
+          helm template scintilla deploy/helm/scintilla \
+            --set ingress.enabled=true --set ingress.tlsSecretName=scintilla-tls > rendered.yaml
+          grep -q "readOnlyRootFilesystem: true" rendered.yaml
+          grep -q "runAsNonRoot: true" rendered.yaml
+          grep -q "kind: NetworkPolicy" rendered.yaml
+          if grep -qiE "password|secret_value|BEGIN .*PRIVATE KEY" rendered.yaml; then exit 1; fi
+
   integration:
     name: integration tests (compose dev stack)
     runs-on: ubuntu-24.04
