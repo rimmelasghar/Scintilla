@@ -24,7 +24,7 @@ from fastmcp import Client
 from fastmcp.client.transports import StreamableHttpTransport
 
 DEFAULT_URL = "http://127.0.0.1:8000/mcp"
-DEV_TOKEN = "dev-only-static-token-0001"  # the dev compose placeholder
+DEV_TOKEN = "dev-only-static-token-0001"  # noqa: S105 - dev compose placeholder, not a secret
 LOCAL_HOSTS = {"127.0.0.1", "localhost"}
 
 CALLS: list[tuple[str, dict[str, Any]]] = [

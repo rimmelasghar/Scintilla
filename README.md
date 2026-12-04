@@ -243,6 +243,8 @@ Deployment checklist:
 7. Schedule `python -m scintilla.audit.verify` and feed `python -m scintilla.audit.export` into your SIEM.
 8. Have your DPO review the deployment and complete a DPIA (GDPR Art. 35).
 
+The full procedure is in [`docs/deployment.md`](docs/deployment.md), with a hardened Helm chart in [`deploy/helm/scintilla`](deploy/helm/scintilla). Work through [`docs/go-live-checklist.md`](docs/go-live-checklist.md) before real patient data. GDPR templates: [DPIA](docs/compliance/dpia-template.md) and the [Art. 30 record](docs/compliance/records-of-processing.md).
+
 ## Operations
 
 | Command | What it does |
@@ -314,13 +316,15 @@ tests/                # unit, security and integration suites
 - [ ] HL7 Italia / FSE 2.0 profile-specific mappings, confirmed per region
 - [x] SMART Backend Services (`private_key_jwt`) for FHIR service auth
 - [ ] Clinically validated quality indicators (e.g. PNE-style)
-- [ ] Helm chart, deployment guide (on-prem and EU cloud), DPIA template
+- [x] Helm chart, deployment guide (on-prem and EU cloud), DPIA and Art. 30 templates, go-live checklist, load-test script
 
 Known issue: with HAPI FHIR v8.0.0, the bundled dev measure evaluates to zero counts. Scintilla's side of the pipeline is verified end to end; the cause is in how HAPI's CQL engine fetches data.
 
 ## Documentation
 
 - [`docs/tools.md`](docs/tools.md): every tool's inputs, outputs, scopes, purposes and withheld fields
+- [`docs/deployment.md`](docs/deployment.md) and [`docs/go-live-checklist.md`](docs/go-live-checklist.md): deploying and going live
+- [`docs/compliance/`](docs/compliance/): DPIA and Art. 30 templates
 - [`docs/adr/`](docs/adr/): architecture decision records (framework, no token passthrough, read-only tools, audit, CQL, rate limiting, migrations, Host/Origin guard)
 - [`.env.example`](.env.example): every configuration option
 
