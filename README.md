@@ -244,7 +244,7 @@ Deployment checklist:
 7. Schedule `python -m scintilla.audit.verify` and feed `python -m scintilla.audit.export` into your SIEM.
 8. Have your DPO review the deployment and complete a DPIA (GDPR Art. 35).
 
-The full procedure is in [`docs/deployment.md`](docs/deployment.md), with a hardened Helm chart in [`deploy/helm/scintilla`](deploy/helm/scintilla). Work through [`docs/go-live-checklist.md`](docs/go-live-checklist.md) before real patient data. GDPR templates: [DPIA](docs/compliance/dpia-template.md) and the [Art. 30 record](docs/compliance/records-of-processing.md).
+Self-hosting on a single Linux server with Docker Compose: [`docs/self-hosting.md`](docs/self-hosting.md). On Kubernetes: [`docs/deployment.md`](docs/deployment.md), with a hardened Helm chart in [`deploy/helm/scintilla`](deploy/helm/scintilla). Work through [`docs/go-live-checklist.md`](docs/go-live-checklist.md) before real patient data. GDPR templates: [DPIA](docs/compliance/dpia-template.md) and the [Art. 30 record](docs/compliance/records-of-processing.md).
 
 ## Operations
 
@@ -327,7 +327,8 @@ tests/                # unit, security and integration suites
 ## Documentation
 
 - [`docs/tools.md`](docs/tools.md): every tool's inputs, outputs, scopes, purposes and withheld fields
-- [`docs/deployment.md`](docs/deployment.md) and [`docs/go-live-checklist.md`](docs/go-live-checklist.md): deploying and going live
+- [`docs/self-hosting.md`](docs/self-hosting.md): single-server production install with Docker Compose
+- [`docs/deployment.md`](docs/deployment.md) and [`docs/go-live-checklist.md`](docs/go-live-checklist.md): Kubernetes deployment and going live
 - [`docs/compliance/`](docs/compliance/): DPIA and Art. 30 templates
 - [`docs/adr/`](docs/adr/): architecture decision records (framework, no token passthrough, read-only tools, audit, CQL, rate limiting, migrations, Host/Origin guard)
 - [`.env.example`](.env.example): every configuration option
