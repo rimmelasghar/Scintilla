@@ -3,6 +3,8 @@ name = "scintilla"
 version = "0.1.0"
 description = "MCP gateway giving AI clients governed, read-only access to FHIR R4 health data"
 readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20.1",
