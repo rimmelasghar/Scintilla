@@ -22,7 +22,7 @@ from scintilla.registry import PROVENANCE_ALLOWLIST, Provenance, ToolContext, To
 from scintilla.terminology.codes import CODED_VALUE_FIELDS, CodedValue, CodeSystem, from_concept
 from scintilla.tools.common import FhirId, identity, nested, provenance
 from scintilla.tools.conditions import ConditionItem, project_condition
-from scintilla.tools.medications import MedicationItem, project_medication
+from scintilla.tools.medications import MEDICATION_INCLUDE, MedicationItem, project_medication
 
 CODICE_FISCALE_SYSTEM = "http://hl7.it/sid/codiceFiscale"
 _CF_PATTERN = (
@@ -244,6 +244,7 @@ async def get_patient_summary(params: PatientSummaryInput, ctx: ToolContext) -> 
         "MedicationRequest",
         queries.medication_requests(patient_id=pid, status=["active"], count=_SECTION_LIMIT),
         max_resources=_SECTION_LIMIT,
+        include_types=MEDICATION_INCLUDE,
     )
 
     patient = patients.resources[0] if patients.resources else {}
@@ -260,7 +261,10 @@ async def get_patient_summary(params: PatientSummaryInput, ctx: ToolContext) -> 
     ]
     med_items = [
         m
-        for m in (project_medication(r, ctx, level) for r in visible(meds.resources, ctx.obscured))
+        for m in (
+            project_medication(r, ctx, level, meds.included)
+            for r in visible(meds.resources, ctx.obscured)
+        )
         if m
     ]
     return PatientSummary(

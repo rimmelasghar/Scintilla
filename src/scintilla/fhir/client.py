@@ -17,7 +17,7 @@ import json
 import logging
 import re
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -38,6 +38,7 @@ ALLOWED_RESOURCE_TYPES = frozenset(
         "Encounter",
         "Library",
         "Measure",
+        "Medication",
         "MedicationRequest",
         "MedicationStatement",
         "Observation",
@@ -59,6 +60,8 @@ class SearchResult:
     resources: list[FhirResource]
     truncated: bool
     pages: int
+    # `_include`d resources, keyed "Type/id", only of the types the caller allowed.
+    included: dict[str, FhirResource] = field(default_factory=dict)
 
 
 class FhirClient:
@@ -113,8 +116,12 @@ class FhirClient:
         params: Sequence[tuple[str, str]],
         *,
         max_resources: int | None = None,
+        include_types: frozenset[str] = frozenset(),
     ) -> SearchResult:
-        if resource_type not in ALLOWED_RESOURCE_TYPES:
+        if (
+            resource_type not in ALLOWED_RESOURCE_TYPES
+            or not include_types <= ALLOWED_RESOURCE_TYPES
+        ):
             raise ValueError("resource type not allowed")
         for name, _ in params:
             if not _PARAM_NAME.fullmatch(name):
@@ -124,6 +131,7 @@ class FhirClient:
         url: str | None = f"{self._base}/{resource_type}"
         query: Sequence[tuple[str, str]] | None = params
         resources: list[FhirResource] = []
+        included: dict[str, FhirResource] = {}
         pages = 0
         truncated = False
 
@@ -141,9 +149,17 @@ class FhirClient:
                 if not isinstance(entry, dict):
                     continue
                 search = entry.get("search")
-                if isinstance(search, dict) and search.get("mode", "match") != "match":
-                    continue
                 resource = entry.get("resource")
+                if isinstance(search, dict) and search.get("mode", "match") != "match":
+                    if (
+                        search.get("mode") == "include"
+                        and isinstance(resource, dict)
+                        and resource.get("resourceType") in include_types
+                        and isinstance(resource.get("id"), str)
+                        and len(included) < cap
+                    ):
+                        included[f"{resource['resourceType']}/{resource['id']}"] = resource
+                    continue
                 if isinstance(resource, dict) and resource.get("resourceType") == resource_type:
                     if len(resources) >= cap:
                         truncated = True
@@ -153,7 +169,9 @@ class FhirClient:
                 break
             url = self._next_link(bundle)
 
-        return SearchResult(resources=resources, truncated=truncated, pages=pages)
+        return SearchResult(
+            resources=resources, truncated=truncated, pages=pages, included=included
+        )
 
     async def operation(
         self,

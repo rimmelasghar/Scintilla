@@ -1,19 +1,23 @@
-"""Prescriptions (ARCHITECTURE.md §7.2, ``get_medications``).
+"""Medications: prescriptions and medication statements (ARCHITECTURE.md §7.2).
 
-v0.1 reads ``MedicationRequest`` with an inline ``medicationCodeableConcept``.
-``MedicationStatement`` and referenced ``Medication`` resources come later.
+Reads ``MedicationRequest`` (prescriptions) and ``MedicationStatement`` (what the
+patient reports or was recorded as taking). The medication is taken from an
+inline ``medicationCodeableConcept`` or, through ``medicationReference``, from a
+contained or ``_include``d ``Medication``. Only its codes are read.
 """
 
 from __future__ import annotations
 
 from enum import StrEnum
+from typing import Any
 
 from mcp_types import ToolAnnotations
 from pydantic import BaseModel, ConfigDict, Field
 
-from scintilla.deid.obscuring import visible
+from scintilla.deid.obscuring import Obscured, is_obscured, visible
 from scintilla.deid.sanitize import generalise_date, safe_fhir_id
 from scintilla.fhir import queries
+from scintilla.fhir.access import as_dict, as_list
 from scintilla.fhir.client import FhirResource
 from scintilla.policy.models import DisclosureLevel, PurposeOfUse, Role, ToolPolicy
 from scintilla.registry import PROVENANCE_ALLOWLIST, Provenance, ToolContext, ToolSpec
@@ -21,9 +25,12 @@ from scintilla.terminology.codes import CODED_VALUE_FIELDS, CodedValue, CodeSyst
 from scintilla.tools.common import PAGE_SIZE, FhirId, identity, nested, provenance
 
 MEDICATION_SYSTEMS = frozenset({CodeSystem.ATC, CodeSystem.RXNORM, CodeSystem.SNOMED_CT})
+MEDICATION_INCLUDE = frozenset({"Medication"})
 
 
-class RequestStatus(StrEnum):
+class MedicationStatus(StrEnum):
+    """Union of MedicationRequest and MedicationStatement status codes."""
+
     ACTIVE = "active"
     ON_HOLD = "on-hold"
     CANCELLED = "cancelled"
@@ -31,7 +38,14 @@ class RequestStatus(StrEnum):
     ENTERED_IN_ERROR = "entered-in-error"
     STOPPED = "stopped"
     DRAFT = "draft"
+    INTENDED = "intended"
+    NOT_TAKEN = "not-taken"
     UNKNOWN = "unknown"
+
+
+class MedicationSource(StrEnum):
+    PRESCRIPTION = "prescription"
+    STATEMENT = "statement"
 
 
 class StatusFilter(StrEnum):
@@ -52,9 +66,13 @@ class MedicationItem(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
     id: str
+    source: MedicationSource
     medication: CodedValue
-    status: RequestStatus | None
-    authored: str | None = Field(description="ISO date; year-month below IDENTIFIED")
+    status: MedicationStatus | None
+    date: str | None = Field(
+        description="Prescription: date authored. Statement: effective date. "
+        "ISO date; year-month below IDENTIFIED"
+    )
 
 
 class MedicationList(BaseModel):
@@ -73,46 +91,87 @@ FIELD_ALLOWLIST = (
 )
 
 
+def _medication_code(
+    resource: FhirResource, included: dict[str, FhirResource], obscured: Obscured
+) -> CodedValue | None:
+    inline = from_concept(resource.get("medicationCodeableConcept"), MEDICATION_SYSTEMS)
+    if inline is not None:
+        return inline
+    ref = as_dict(resource.get("medicationReference")).get("reference")
+    if not isinstance(ref, str):
+        return None
+    medication: dict[str, Any] | None = None
+    if ref.startswith("#"):
+        for contained in as_list(resource.get("contained")):
+            contained = as_dict(contained)
+            if contained.get("resourceType") == "Medication" and contained.get("id") == ref[1:]:
+                medication = contained
+                break
+    else:
+        medication = included.get(ref)
+    if medication is None or is_obscured(medication, obscured):
+        return None
+    return from_concept(medication.get("code"), MEDICATION_SYSTEMS)
+
+
 def project_medication(
-    resource: FhirResource, ctx: ToolContext, level: DisclosureLevel
+    resource: FhirResource,
+    ctx: ToolContext,
+    level: DisclosureLevel,
+    included: dict[str, FhirResource] | None = None,
 ) -> MedicationItem | None:
     raw_id = safe_fhir_id(resource.get("id"))
-    medication = from_concept(resource.get("medicationCodeableConcept"), MEDICATION_SYSTEMS)
+    medication = _medication_code(resource, included or {}, ctx.obscured)
     if raw_id is None or medication is None:
         return None
+    is_statement = resource.get("resourceType") == "MedicationStatement"
+    if is_statement:
+        period_start = as_dict(resource.get("effectivePeriod")).get("start")
+        when = resource.get("effectiveDateTime") or period_start
+    else:
+        when = resource.get("authoredOn")
     status = resource.get("status")
     return MedicationItem(
-        id=identity(ctx, "medicationrequest", raw_id),
+        id=identity(ctx, "medicationstatement" if is_statement else "medicationrequest", raw_id),
+        source=MedicationSource.STATEMENT if is_statement else MedicationSource.PRESCRIPTION,
         medication=medication,
-        status=RequestStatus(status)
-        if isinstance(status, str) and status in RequestStatus._value2member_map_
+        status=MedicationStatus(status)
+        if isinstance(status, str) and status in MedicationStatus._value2member_map_
         else None,
-        authored=generalise_date(resource.get("authoredOn"), level),
+        date=generalise_date(when, level),
     )
 
 
 async def get_medications(params: GetMedicationsInput, ctx: ToolContext) -> MedicationList:
-    result = await ctx.fhir.search(
+    status = ["active"] if params.status is StatusFilter.ACTIVE else []
+    count = min(params.limit, PAGE_SIZE)
+    requests = await ctx.fhir.search(
         "MedicationRequest",
-        queries.medication_requests(
-            patient_id=params.patient_id,
-            status=["active"] if params.status is StatusFilter.ACTIVE else [],
-            count=min(params.limit, PAGE_SIZE),
-        ),
+        queries.medication_requests(patient_id=params.patient_id, status=status, count=count),
         max_resources=params.limit,
+        include_types=MEDICATION_INCLUDE,
     )
-    items = [
-        m
-        for m in (
-            project_medication(r, ctx, ctx.disclosure_level)
-            for r in visible(result.resources, ctx.obscured)
-        )
-        if m is not None
-    ]
+    statements = await ctx.fhir.search(
+        "MedicationStatement",
+        queries.medication_statements(patient_id=params.patient_id, status=status, count=count),
+        max_resources=params.limit,
+        include_types=MEDICATION_INCLUDE,
+    )
+    level = ctx.disclosure_level
+    items: list[MedicationItem] = []
+    for result in (requests, statements):
+        for resource in visible(result.resources, ctx.obscured):
+            item = project_medication(resource, ctx, level, result.included)
+            if item is not None:
+                items.append(item)
+    # Newest first across both sources; undated last.
+    items.sort(key=lambda m: m.date or "", reverse=True)
+    truncated = requests.truncated or statements.truncated or len(items) > params.limit
+    items = items[: params.limit]
     return MedicationList(
         patient=identity(ctx, "patient", params.patient_id),
         medications=items,
-        provenance=provenance(ctx, count=len(items), truncated=result.truncated),
+        provenance=provenance(ctx, count=len(items), truncated=truncated),
     )
 
 
@@ -131,10 +190,11 @@ SPEC = ToolSpec(
     ),
     title="Medications",
     description=(
-        "Prescriptions (MedicationRequest) for one patient: ATC, RxNorm or SNOMED CT code "
-        "with Italian/English label, status and date authored. Does NOT return dosage "
-        "instructions text, notes, prescriber, pharmacy or free-text medication names. "
-        "Requires a care relationship with the patient."
+        "Medications for one patient, newest first: prescriptions (MedicationRequest) and "
+        "medication statements, each with ATC, RxNorm or SNOMED CT code and Italian/"
+        "English label, status and date. Does NOT return dosage instructions text, notes, "
+        "prescriber, pharmacy, reasons or free-text medication names. Requires a care "
+        "relationship with the patient."
     ),
     input_model=GetMedicationsInput,
     output_model=MedicationList,

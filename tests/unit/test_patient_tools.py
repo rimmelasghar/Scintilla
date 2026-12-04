@@ -28,8 +28,8 @@ async def test_patient_summary_identified(app, fhir_mock: respx.MockRouter) -> N
     assert [c["code"]["code"] for c in data["active_conditions"]] == ["44054006", "401.9"]
     assert data["active_conditions"][0]["code"]["label_it"] == "Diabete mellito di tipo 2"
     assert data["allergies"][0]["criticality"] == "high"
-    # The referenced-Medication request has no inline code, so it is skipped.
-    assert [m["medication"]["code"] for m in data["active_medications"]] == ["A10BA02"]
+    # Inline code, then the request whose Medication arrives through _include.
+    assert [m["medication"]["code"] for m in data["active_medications"]] == ["A10BA02", "C10AA05"]
     assert set(data) == {
         "patient",
         "gender",
@@ -157,3 +157,68 @@ def test_encounter_input_bounds(overrides: dict[str, Any]) -> None:
     args = {"patient_id": PATIENT_ID, "since": "2020-01-01", "purpose_of_use": "TREAT", **overrides}
     with pytest.raises(ValidationError):
         GetEncountersInput.model_validate(args)
+
+
+async def test_medications_merge_requests_and_statements(app, fhir_mock: respx.MockRouter) -> None:
+    mcp, _ = app
+    mock_allowing_fhir(fhir_mock)
+    result = await call(
+        mcp, claims(), "get_medications", {"patient_id": PATIENT_ID, "purpose_of_use": "TREAT"}
+    )
+    meds = result.structured_content["medications"]
+    by_id = {m["id"]: m for m in meds}
+    # Inline code, _include'd Medication, contained Medication.
+    assert by_id["medreq-test-0001"]["medication"]["code"] == "A10BA02"
+    assert by_id["medreq-test-0002"]["medication"]["code"] == "C10AA05"
+    assert by_id["medstmt-test-0001"]["medication"]["code"] == "N02BE01"
+    assert by_id["medstmt-test-0001"]["source"] == "statement"
+    assert by_id["medreq-test-0001"]["source"] == "prescription"
+    # A reference to a Medication the server didn't include is dropped, never guessed.
+    assert "medstmt-test-0002" not in by_id
+    # Newest first across both sources.
+    dates = [m["date"] for m in meds if m["date"]]
+    assert dates == sorted(dates, reverse=True)
+    sent = [str(c.request.url) for c in fhir_mock.calls]
+    assert any("_include=MedicationRequest%3Amedication" in u for u in sent)
+    assert any("_include=MedicationStatement%3Amedication" in u for u in sent)
+
+
+async def test_obscured_medication_resource_hides_referencing_request(
+    app, fhir_mock: respx.MockRouter
+) -> None:
+    from tests.conftest import bundle_route
+
+    mcp, _ = app
+    mock_allowing_fhir(fhir_mock)
+    fhir_mock.get("/Consent").mock(
+        side_effect=bundle_route(
+            {
+                "resourceType": "Bundle",
+                "entry": [
+                    {
+                        "resource": {
+                            "resourceType": "Consent",
+                            "status": "active",
+                            "provision": {
+                                "type": "permit",
+                                "provision": [
+                                    {
+                                        "type": "deny",
+                                        "data": [
+                                            {"reference": {"reference": "Medication/med-test-1"}}
+                                        ],
+                                    }
+                                ],
+                            },
+                        }
+                    }
+                ],
+            }
+        )
+    )
+    result = await call(
+        mcp, claims(), "get_medications", {"patient_id": PATIENT_ID, "purpose_of_use": "TREAT"}
+    )
+    ids = [m["id"] for m in result.structured_content["medications"]]
+    assert "medreq-test-0002" not in ids
+    assert "medreq-test-0001" in ids

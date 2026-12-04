@@ -95,7 +95,23 @@ def medication_requests(*, patient_id: str, status: list[str], count: int) -> Se
     params: SearchParams = [("patient", _check_id(patient_id))]
     if status:
         params.append(("status", _check_codes(status)))
-    params += [("_sort", "-authoredon"), ("_count", str(count))]
+    params += [
+        ("_include", "MedicationRequest:medication"),
+        ("_sort", "-authoredon"),
+        ("_count", str(count)),
+    ]
+    return params
+
+
+def medication_statements(*, patient_id: str, status: list[str], count: int) -> SearchParams:
+    params: SearchParams = [("patient", _check_id(patient_id))]
+    if status:
+        params.append(("status", _check_codes(status)))
+    params += [
+        ("_include", "MedicationStatement:medication"),
+        ("_sort", "-effective"),
+        ("_count", str(count)),
+    ]
     return params
 
 
