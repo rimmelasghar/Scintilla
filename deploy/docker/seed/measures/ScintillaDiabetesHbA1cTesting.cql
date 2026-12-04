@@ -3,10 +3,12 @@ library ScintillaDiabetesHbA1cTesting version '0.1.0'
 // DEV SAMPLE, not clinically validated. Proportion of patients with type 2
 // diabetes who had at least one HbA1c result during the measurement period.
 // Used to exercise the approved-registry pipeline against the dev stack only.
+//
+// The date check runs in memory ((O.effective as FHIR.dateTime).value in ...)
+// rather than as `during` on the retrieve: HAPI's search push-down of that
+// date filter fails with a CompositeParam/DateParam cast error.
 
 using FHIR version '4.0.1'
-
-include FHIRHelpers version '4.0.1' called FHIRHelpers
 
 codesystem "LOINC": 'http://loinc.org'
 codesystem "SNOMEDCT": 'http://snomed.info/sct'
@@ -24,8 +26,8 @@ define "Initial Population":
 define "Denominator":
   "Initial Population"
 
+define "HbA1c Tests":
+  [Observation: "Hemoglobin A1c"]
+
 define "Numerator":
-  exists (
-    [Observation: "Hemoglobin A1c"] O
-      where FHIRHelpers.ToDateTime(O.effective as FHIR.dateTime) during "Measurement Period"
-  )
+  exists ("HbA1c Tests" O where (O.effective as FHIR.dateTime).value in "Measurement Period")

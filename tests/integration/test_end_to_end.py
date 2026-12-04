@@ -111,12 +111,6 @@ async def test_quality_measure_evaluates_with_suppression() -> None:
     assert "dev-patient" not in str(data)
 
 
-@pytest.mark.xfail(
-    reason="Known issue: HAPI v8.0.0 clinical reasoning returns 0 for the dev measure's "
-    "code-filtered retrieve although 13 seeded patients match; Scintilla's pipeline is "
-    "verified by test_quality_measure_evaluates_with_suppression. Tracked for follow-up.",
-    strict=False,
-)
 async def test_dev_measure_counts_seeded_cohort() -> None:
     result = await call(
         "evaluate_quality_measure",
@@ -127,5 +121,10 @@ async def test_dev_measure_counts_seeded_cohort() -> None:
             "purpose_of_use": "QUALITY",
         },
     )
-    counts = {p["population"]: p["count"] for p in result.structured_content["populations"]}
-    assert counts["initial-population"] == 13
+    data = result.structured_content
+    counts = {p["population"]: p["count"] for p in data["populations"]}
+    # 13 seeded type 2 diabetics; 9 had an HbA1c in 2025 (dev-patient-001 and 004-011).
+    # 9 is below the small-cell threshold (k=10), so it and the score are suppressed.
+    assert counts == {"initial-population": 13, "denominator": 13, "numerator": None}
+    assert data["score"] is None
+    assert data["score_suppressed"] is True
