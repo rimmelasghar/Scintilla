@@ -1,2 +1,4 @@
 # CQL sources are hashed byte-for-byte in the measure registry; keep LF everywhere.
 *.cql text eol=lf
+# Shell scripts run inside Linux containers; CRLF breaks them.
+*.sh text eol=lf
