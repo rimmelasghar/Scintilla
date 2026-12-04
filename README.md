@@ -106,7 +106,7 @@ Every result carries a `provenance` block: source name, retrieval time, disclosu
 | Audit tampering | INSERT/SELECT-only database role, triggers that reject UPDATE/DELETE/TRUNCATE for every role, a hash chain and a verifier |
 | SSRF | No URL inputs. Pagination links must stay on the configured origin; redirects are off; every outbound call has a timeout. |
 | DNS rebinding | Strict Host/Origin validation, which FastMCP turns off by default |
-| Leakage via errors and logs | Opaque errors with a correlation ID; no identifiers in logs (tested); HTTP client URL logging suppressed |
+| Leakage via errors and logs | Opaque errors with a correlation ID; no identifiers in logs (tested); HTTP client URL logging suppressed; a redaction layer scrubs codici fiscali, tokens, patient references and e-mails from every log record, extras and tracebacks included |
 | Arbitrary CQL | Approved registry only, the Library hash checked before each run, population reports only |
 
 Each control is covered by the security test suite in [`tests/security/`](tests/security/). To report a vulnerability, contact the maintainers privately. Don't open a public issue.
