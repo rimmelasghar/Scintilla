@@ -45,6 +45,22 @@ capabilities:
   drop: ["ALL"]
 {{- end -}}
 
+{{- define "scintilla.profileVolumeMount" -}}
+{{- if .Values.regionalProfile.configMap }}
+- name: regional-profile
+  mountPath: /etc/scintilla/profile
+  readOnly: true
+{{- end }}
+{{- end -}}
+
+{{- define "scintilla.profileVolume" -}}
+{{- if .Values.regionalProfile.configMap }}
+- name: regional-profile
+  configMap:
+    name: {{ .Values.regionalProfile.configMap }}
+{{- end }}
+{{- end -}}
+
 {{- define "scintilla.env" -}}
 - name: SCINTILLA_ENV
   value: {{ .Values.config.env | quote }}
@@ -88,6 +104,10 @@ capabilities:
 {{- end }}
 - name: SCINTILLA_CQL__TIMEOUT_S
   value: {{ .Values.config.cql.timeoutS | quote }}
+{{- if .Values.regionalProfile.configMap }}
+- name: SCINTILLA_PROFILE__PATH
+  value: /etc/scintilla/profile/{{ .Values.regionalProfile.key }}
+{{- end }}
 - name: SCINTILLA_CONSENT__MODE
   value: {{ .Values.config.consent.mode | quote }}
 - name: SCINTILLA_CONSENT__CONSULTATION_SYSTEM

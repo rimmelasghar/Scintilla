@@ -21,10 +21,12 @@ from scintilla.fhir.access import as_dict, as_list
 from scintilla.fhir.client import FhirResource
 from scintilla.policy.models import DisclosureLevel, PurposeOfUse, Role, ToolPolicy
 from scintilla.registry import PROVENANCE_ALLOWLIST, Provenance, ToolContext, ToolSpec
-from scintilla.terminology.codes import CODED_VALUE_FIELDS, CodedValue, CodeSystem, from_concept
+from scintilla.terminology.codes import CODED_VALUE_FIELDS, CodedValue, CodeSystem, Terminology
 from scintilla.tools.common import PAGE_SIZE, FhirId, identity, nested, provenance
 
-MEDICATION_SYSTEMS = frozenset({CodeSystem.ATC, CodeSystem.RXNORM, CodeSystem.SNOMED_CT})
+MEDICATION_SYSTEMS = frozenset(
+    {CodeSystem.ATC, CodeSystem.AIC, CodeSystem.RXNORM, CodeSystem.SNOMED_CT}
+)
 MEDICATION_INCLUDE = frozenset({"Medication"})
 
 
@@ -92,9 +94,12 @@ FIELD_ALLOWLIST = (
 
 
 def _medication_code(
-    resource: FhirResource, included: dict[str, FhirResource], obscured: Obscured
+    resource: FhirResource,
+    included: dict[str, FhirResource],
+    obscured: Obscured,
+    terminology: Terminology,
 ) -> CodedValue | None:
-    inline = from_concept(resource.get("medicationCodeableConcept"), MEDICATION_SYSTEMS)
+    inline = terminology.from_concept(resource.get("medicationCodeableConcept"), MEDICATION_SYSTEMS)
     if inline is not None:
         return inline
     ref = as_dict(resource.get("medicationReference")).get("reference")
@@ -111,7 +116,7 @@ def _medication_code(
         medication = included.get(ref)
     if medication is None or is_obscured(medication, obscured):
         return None
-    return from_concept(medication.get("code"), MEDICATION_SYSTEMS)
+    return terminology.from_concept(medication.get("code"), MEDICATION_SYSTEMS)
 
 
 def project_medication(
@@ -121,7 +126,7 @@ def project_medication(
     included: dict[str, FhirResource] | None = None,
 ) -> MedicationItem | None:
     raw_id = safe_fhir_id(resource.get("id"))
-    medication = _medication_code(resource, included or {}, ctx.obscured)
+    medication = _medication_code(resource, included or {}, ctx.obscured, ctx.terminology)
     if raw_id is None or medication is None:
         return None
     is_statement = resource.get("resourceType") == "MedicationStatement"

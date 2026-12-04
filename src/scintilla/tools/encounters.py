@@ -20,8 +20,6 @@ from scintilla.terminology.codes import (
     CODED_VALUE_FIELDS,
     CodedValue,
     CodeSystem,
-    from_coding,
-    from_concept,
 )
 from scintilla.tools.common import (
     PAGE_SIZE,
@@ -98,8 +96,12 @@ def _project(resource: FhirResource, ctx: ToolContext) -> EncounterItem | None:
     types = as_list(resource.get("type"))
     return EncounterItem(
         id=identity(ctx, "encounter", raw_id),
-        encounter_class=from_coding(resource.get("class"), frozenset({CodeSystem.ACT_CODE})),
-        type=from_concept(types[0], frozenset({CodeSystem.SNOMED_CT})) if types else None,
+        encounter_class=ctx.terminology.from_coding(
+            resource.get("class"), frozenset({CodeSystem.ACT_CODE})
+        ),
+        type=ctx.terminology.from_concept(types[0], frozenset({CodeSystem.SNOMED_CT}))
+        if types
+        else None,
         status=EncounterStatus(status)
         if isinstance(status, str) and status in EncounterStatus._value2member_map_
         else None,

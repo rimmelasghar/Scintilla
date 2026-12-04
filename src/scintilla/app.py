@@ -16,7 +16,7 @@ from redis.asyncio import Redis
 
 from scintilla.audit.store import AuditStore
 from scintilla.auth.verifier import build_verifier
-from scintilla.config import Settings
+from scintilla.config import Environment, Settings
 from scintilla.context import current_state
 from scintilla.cql.client import CqlEngine
 from scintilla.cql.registry import MeasureRegistry
@@ -32,9 +32,14 @@ from scintilla.middleware.errors import ErrorMaskingMiddleware
 from scintilla.middleware.rate_limit import RedisRateLimitMiddleware, ScriptRunner
 from scintilla.policy.engine import PolicyEngine, RuleBasedPolicy
 from scintilla.policy.rules import CareTeamRelationship, FhirConsentChecker
+from scintilla.profiles import load_profile
 from scintilla.registry import ToolRuntime, ToolSpec
 from scintilla.tools import all_specs
 from scintilla.tools.base import GovernedTool
+
+
+class UnsafeProfileError(RuntimeError):
+    """The regional profile isn't fully confirmed for a non-dev environment."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -143,6 +148,13 @@ def create_app(
         credentials=credentials,
     )
     pseudonymizer = Pseudonymizer(hmac_key, settings.deid.key_version)
+    profile = load_profile(settings.profile.path)
+    unconfirmed = profile.unconfirmed()
+    if unconfirmed and settings.env is not Environment.DEV:
+        # ADR-0012: a guessed URI would silently hide data or break lookups.
+        raise UnsafeProfileError(
+            f"profile {profile.id} has unconfirmed entries: {', '.join(unconfirmed)}"
+        )
     runtime = ToolRuntime(
         fhir=fhir,
         pseudonymizer=pseudonymizer,
@@ -150,6 +162,8 @@ def create_app(
         measures=MeasureRegistry.load(settings.cql.registry_path),
         cql=CqlEngine(cql_client),
         small_cell_threshold=settings.deid.small_cell_threshold,
+        profile=profile,
+        terminology=profile.terminology(),
     )
     deps = AppDeps(
         fhir=fhir,

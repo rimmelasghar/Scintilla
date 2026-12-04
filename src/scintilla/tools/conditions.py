@@ -14,7 +14,7 @@ from scintilla.fhir.access import as_dict, first_code
 from scintilla.fhir.client import FhirResource
 from scintilla.policy.models import DisclosureLevel, PurposeOfUse, Role, ToolPolicy
 from scintilla.registry import PROVENANCE_ALLOWLIST, Provenance, ToolContext, ToolSpec
-from scintilla.terminology.codes import CODED_VALUE_FIELDS, CodedValue, CodeSystem, from_concept
+from scintilla.terminology.codes import CODED_VALUE_FIELDS, CodedValue, CodeSystem
 from scintilla.tools.common import PAGE_SIZE, FhirId, identity, nested, provenance
 
 CONDITION_SYSTEMS = frozenset({CodeSystem.ICD9CM, CodeSystem.SNOMED_CT, CodeSystem.ICD10})
@@ -81,7 +81,7 @@ def project_condition(
     resource: FhirResource, ctx: ToolContext, level: DisclosureLevel
 ) -> ConditionItem | None:
     raw_id = safe_fhir_id(resource.get("id"))
-    code = from_concept(resource.get("code"), CONDITION_SYSTEMS)
+    code = ctx.terminology.from_concept(resource.get("code"), CONDITION_SYSTEMS)
     if raw_id is None or code is None:
         return None
     status = first_code(resource.get("clinicalStatus"))
