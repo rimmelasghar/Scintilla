@@ -1,6 +1,6 @@
 # Tool reference
 
-Every tool is read-only, authorized by the policy engine and audited. Each tool's contract is its `ToolSpec` in `src/scintilla/tools/`, and registration fails when any declaration is missing.
+Every tool is read-only, authorized by the policy engine and audited. Patient-scoped tools also apply the patient's FSE choices (ADR-0010): an opposition to the purpose denies the call with `consent_denied`, and obscured records, codes or confidentiality labels are removed from results without any marker. Each tool's contract is its `ToolSpec` in `src/scintilla/tools/`, and registration fails when any declaration is missing.
 
 ## `get_lab_history`
 
@@ -102,7 +102,7 @@ Scope, purposes and the patient-scope rule are the same as `get_lab_history`.
 
 ## `get_medications`
 
-**Purpose:** prescriptions (`MedicationRequest`).
+**Purpose:** the patient's medications, newest first. Covers prescriptions (`MedicationRequest`) and medication statements (`MedicationStatement`).
 
 Scope, purposes and the patient-scope rule are the same as `get_lab_history`.
 
@@ -114,11 +114,12 @@ Scope, purposes and the patient-scope rule are the same as `get_lab_history`.
 
 **Output:** `medications[]`, each with:
 - `id`
-- `medication` (ATC, RxNorm or SNOMED CT, with labels)
+- `source`: `prescription` or `statement`
+- `medication`: ATC, RxNorm or SNOMED CT, with labels. Read from the inline `medicationCodeableConcept`, or from a contained or `_include`d `Medication` (its `code` only).
 - `status`
-- `authored`
+- `date`: date authored for prescriptions, effective date for statements
 
-**Deliberately not returned:** dosage text, notes, requester, pharmacy, free-text names. Requests that point to a separate `Medication` resource are skipped in v0.1.
+**Deliberately not returned:** dosage text, notes, requester, pharmacy, reasons, free-text names, `Medication` narrative or text. A reference to a `Medication` the server didn't return is dropped, never guessed. A `Medication` the patient obscured hides every entry that points to it.
 
 ## `get_encounters`
 

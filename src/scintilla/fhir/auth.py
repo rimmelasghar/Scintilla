@@ -1,9 +1,10 @@
 """Scintilla's own service credentials for the FHIR server (ADR-0002).
 
-OAuth 2.0 client credentials grant with HTTP Basic client authentication.
-The token endpoint comes from config only. The client's bearer token is never
-involved: this is the only credential Scintilla ever sends upstream.
-SMART Backend Services (private_key_jwt) is a later addition.
+OAuth 2.0 client credentials grant. Client authentication is either HTTP Basic
+with a shared secret, or SMART Backend Services: a signed JWT client assertion
+(private_key_jwt, ADR-0011). The token endpoint comes from config only. The
+client's bearer token is never involved: this is the only credential Scintilla
+ever sends upstream.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from pydantic import SecretStr
 
 from scintilla.config import FhirSettings
 from scintilla.errors import UpstreamError
+from scintilla.fhir.smart import ASSERTION_TYPE, PrivateKey, client_assertion, load_private_key
 
 logger = logging.getLogger(__name__)
 
@@ -32,15 +34,18 @@ class ServiceTokenProvider:
         *,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
-        if (
-            settings.token_url is None
-            or settings.client_id is None
-            or settings.client_secret is None
-        ):
-            raise ValueError("client credentials need token_url, client_id and client_secret")
+        if settings.token_url is None or settings.client_id is None:
+            raise ValueError("service credentials need token_url and client_id")
         self._token_url = str(settings.token_url)
         self._client_id = settings.client_id
         self._client_secret = settings.client_secret
+        self._signing_key: PrivateKey | None = None
+        if settings.auth_mode == "private_key_jwt":
+            if settings.private_key is None or settings.key_id is None:
+                raise ValueError("private_key_jwt needs private_key and key_id")
+            self._signing_key = load_private_key(settings.private_key, settings.signing_algorithm)
+        elif settings.client_secret is None:
+            raise ValueError("client_credentials needs client_secret")
         self._scope = settings.scope
         self._settings = settings
         self._transport = transport
@@ -85,11 +90,26 @@ class ServiceTokenProvider:
         data = {"grant_type": "client_credentials"}
         if self._scope:
             data["scope"] = self._scope
+        # Base httpx.Auth adds nothing: the assertion in the form is the credential.
+        auth: httpx.Auth = httpx.Auth()
+        if self._signing_key is not None:
+            assert self._settings.key_id is not None  # noqa: S101 - checked in __init__
+            data["client_assertion_type"] = ASSERTION_TYPE
+            data["client_assertion"] = client_assertion(
+                key=self._signing_key,
+                algorithm=self._settings.signing_algorithm,
+                key_id=self._settings.key_id,
+                client_id=self._client_id,
+                token_url=self._token_url,
+            )
+        else:
+            assert self._client_secret is not None  # noqa: S101 - checked in __init__
+            auth = httpx.BasicAuth(self._client_id, self._client_secret.get_secret_value())
         try:
             resp = await self._http.post(
                 self._token_url,
                 data=data,
-                auth=(self._client_id, self._client_secret.get_secret_value()),
+                auth=auth,
                 headers={"Accept": "application/json"},
             )
         except httpx.HTTPError as exc:

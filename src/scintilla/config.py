@@ -62,11 +62,16 @@ class FhirSettings(BaseModel):
     max_resources: int = Field(default=500, ge=1, le=2000)
     max_page_bytes: int = Field(default=2_000_000, ge=10_000, le=20_000_000)
     # Scintilla's own service credentials (ADR-0002). `none` is dev only.
-    auth_mode: Literal["none", "client_credentials"] = "none"
+    auth_mode: Literal["none", "client_credentials", "private_key_jwt"] = "none"
     token_url: HttpUrl | None = None
     scope: str | None = Field(default=None, pattern=r"^[A-Za-z0-9_./*:\- ]{1,200}$")
     client_id: str | None = None
     client_secret: SecretStr | None = None
+    # SMART Backend Services (private_key_jwt, ADR-0011): PEM private key,
+    # its key id as registered with the authorization server, and RS384|ES384.
+    private_key: SecretStr | None = None
+    key_id: str | None = Field(default=None, pattern=r"^[A-Za-z0-9._\-]{1,128}$")
+    signing_algorithm: Literal["RS384", "ES384"] = "RS384"
 
     @model_validator(mode="after")
     def _check_credentials(self) -> Self:
@@ -74,6 +79,18 @@ class FhirSettings(BaseModel):
             self.token_url is None or self.client_id is None or self.client_secret is None
         ):
             raise ValueError("client_credentials needs token_url, client_id and client_secret")
+        if self.auth_mode == "private_key_jwt":
+            if (
+                self.token_url is None
+                or self.client_id is None
+                or self.private_key is None
+                or self.key_id is None
+            ):
+                raise ValueError("private_key_jwt needs token_url, client_id, private_key, key_id")
+            # Fail fast on an unusable key; the message never includes key material.
+            from scintilla.fhir.smart import load_private_key
+
+            load_private_key(self.private_key, self.signing_algorithm)
         return self
 
 
@@ -85,6 +102,19 @@ class DeidSettings(BaseModel):
     # or breaks pseudonyms across key versions.
     key_version: str = Field(default="v1", pattern=r"^v[0-9]{1,4}$")
     small_cell_threshold: int = Field(default=10, ge=1, le=1000)
+
+
+class ConsentSettings(BaseModel):
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    # opt_out: access unless the patient opposed it (FSE 2.0 default).
+    # opt_in: treatment access also needs an explicit consultation consent.
+    mode: Literal["opt_out", "opt_in"] = "opt_out"
+    # Consent.category coding that marks the FSE consultation consent.
+    consultation_system: str = "http://loinc.org"
+    consultation_code: str = "59284-0"
+    # More active consents than this for one patient can't be checked: deny.
+    max_consents: int = Field(default=50, ge=1, le=500)
 
 
 class CqlSettings(BaseModel):
@@ -149,6 +179,7 @@ class Settings(BaseSettings):
     fhir: FhirSettings = Field(default_factory=FhirSettings)
     deid: DeidSettings = Field(default_factory=DeidSettings)
     cql: CqlSettings = Field(default_factory=CqlSettings)
+    consent: ConsentSettings = Field(default_factory=ConsentSettings)
     db: DbSettings = Field(default_factory=DbSettings)
     redis: RedisSettings = Field(default_factory=RedisSettings)
     limits: LimitSettings = Field(default_factory=LimitSettings)
@@ -178,8 +209,11 @@ class Settings(BaseSettings):
             problems.append("fhir.base_url must use https")
         if self.public_url.scheme != "https":
             problems.append("public_url must use https")
-        if self.fhir.auth_mode != "client_credentials":
-            problems.append("fhir service credentials are required (auth_mode=client_credentials)")
+        if self.fhir.auth_mode == "none":
+            problems.append(
+                "fhir service credentials are required "
+                "(auth_mode=client_credentials or private_key_jwt)"
+            )
         elif self.fhir.token_url is not None and self.fhir.token_url.scheme != "https":
             problems.append("fhir.token_url must use https")
         if self.db.url is None:

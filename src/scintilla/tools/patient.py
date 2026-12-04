@@ -13,6 +13,7 @@ from typing import Annotated
 from mcp_types import ToolAnnotations
 from pydantic import BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints
 
+from scintilla.deid.obscuring import visible
 from scintilla.deid.sanitize import generalise_date, safe_fhir_id
 from scintilla.fhir import queries
 from scintilla.fhir.client import FhirResource
@@ -21,7 +22,7 @@ from scintilla.registry import PROVENANCE_ALLOWLIST, Provenance, ToolContext, To
 from scintilla.terminology.codes import CODED_VALUE_FIELDS, CodedValue, CodeSystem, from_concept
 from scintilla.tools.common import FhirId, identity, nested, provenance
 from scintilla.tools.conditions import ConditionItem, project_condition
-from scintilla.tools.medications import MedicationItem, project_medication
+from scintilla.tools.medications import MEDICATION_INCLUDE, MedicationItem, project_medication
 
 CODICE_FISCALE_SYSTEM = "http://hl7.it/sid/codiceFiscale"
 _CF_PATTERN = (
@@ -243,13 +244,29 @@ async def get_patient_summary(params: PatientSummaryInput, ctx: ToolContext) -> 
         "MedicationRequest",
         queries.medication_requests(patient_id=pid, status=["active"], count=_SECTION_LIMIT),
         max_resources=_SECTION_LIMIT,
+        include_types=MEDICATION_INCLUDE,
     )
 
     patient = patients.resources[0] if patients.resources else {}
     gender = patient.get("gender")
-    cond_items = [c for c in (project_condition(r, ctx, level) for r in conditions.resources) if c]
-    allergy_items = [a for a in (_allergy(r, ctx) for r in allergies.resources) if a]
-    med_items = [m for m in (project_medication(r, ctx, level) for r in meds.resources) if m]
+    cond_items = [
+        c
+        for c in (
+            project_condition(r, ctx, level) for r in visible(conditions.resources, ctx.obscured)
+        )
+        if c
+    ]
+    allergy_items = [
+        a for a in (_allergy(r, ctx) for r in visible(allergies.resources, ctx.obscured)) if a
+    ]
+    med_items = [
+        m
+        for m in (
+            project_medication(r, ctx, level, meds.included)
+            for r in visible(meds.resources, ctx.obscured)
+        )
+        if m
+    ]
     return PatientSummary(
         patient=identity(ctx, "patient", pid),
         gender=Gender(gender)
