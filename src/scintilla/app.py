@@ -128,7 +128,7 @@ def create_app(
     harden_third_party_loggers()
     credentials = (
         ServiceTokenProvider(settings.fhir, transport=fhir_transport)
-        if settings.fhir.auth_mode == "client_credentials"
+        if settings.fhir.auth_mode in ("client_credentials", "private_key_jwt")
         else None
     )
     fhir = FhirClient(settings.fhir, transport=fhir_transport, credentials=credentials)

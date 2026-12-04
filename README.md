@@ -96,7 +96,7 @@ Every result carries a `provenance` block: source name, retrieval time, disclosu
 | Concern | Control |
 |---|---|
 | Authentication | JWT validation against your IdP's JWKS: `iss`, `aud` (= `SCINTILLA_PUBLIC_URL`), `exp`, required scope, asymmetric algorithms only |
-| Confused deputy | No token passthrough. FHIR and the CQL engine are called with Scintilla's own OAuth client credentials. |
+| Confused deputy | No token passthrough. FHIR and the CQL engine are called with Scintilla's own credentials: a client secret or a SMART Backend Services signed assertion (`private_key_jwt`). |
 | Authorization | Deny by default: scope → purpose → role → care relationship → consent. Any error in a check is a denial. |
 | Over-disclosure | Field allowlists, task-shaped tools, result caps, pseudonymisation and date generalisation below identified level |
 | Enumeration | Exact-match lookup only, a care-relationship check, rate limits per caller, and an audit record for every attempt |
@@ -208,7 +208,7 @@ All settings are environment variables with the `SCINTILLA_` prefix, validated a
 | `SCINTILLA_AUTH__ISSUER`, `__JWKS_URI`, `__ALGORITHM` | Your identity provider |
 | `SCINTILLA_AUTH__ROLE_MAPPING` | JSON map from IdP role names to Scintilla roles |
 | `SCINTILLA_FHIR__BASE_URL` | FHIR R4 server |
-| `SCINTILLA_FHIR__AUTH_MODE`, `__TOKEN_URL`, `__CLIENT_ID`, `__CLIENT_SECRET`, `__SCOPE` | Scintilla's own FHIR service credentials (client credentials grant) |
+| `SCINTILLA_FHIR__AUTH_MODE`, `__TOKEN_URL`, `__CLIENT_ID`, `__SCOPE` | Scintilla's own FHIR service credentials: `client_credentials` (with `__CLIENT_SECRET`) or `private_key_jwt` (with `__PRIVATE_KEY`, `__KEY_ID`, `__SIGNING_ALGORITHM`) |
 | `SCINTILLA_FHIR__MAX_PAGES`, `__MAX_RESOURCES`, `__MAX_PAGE_BYTES` | Caps on how much a single search can pull |
 | `SCINTILLA_CQL__BASE_URL`, `__TIMEOUT_S`, `__REGISTRY_PATH` | CQL engine, execution cap and approved measure registry |
 | `SCINTILLA_DB__URL` / `__MIGRATION_URL` | Audit database as the app role (runtime) and as the schema owner (migrations) |
@@ -234,7 +234,7 @@ Deployment checklist:
 1. Build the image from [`deploy/docker/Dockerfile`](deploy/docker/Dockerfile). It's multi-stage, installs dependencies from `uv.lock`, runs as non-root (UID 10001) and works with a read-only root filesystem.
 2. Put it behind a TLS-terminating reverse proxy (TLS 1.2+) that forwards an allowed `Host`.
 3. Create the PostgreSQL app role, then run migrations as the schema owner: `python -m scintilla.audit.migrate`.
-4. Register Scintilla as an OAuth client with your IdP for FHIR access, and configure audience, roles and purpose claims for MCP clients.
+4. Register Scintilla as an OAuth client with your FHIR authorization server. For SMART Backend Services, register the public JWKS printed by `python -m scintilla.fhir.jwks`. Configure audience, roles and purpose claims for MCP clients with your IdP.
 5. Inject secrets from your secret manager as environment variables. Never bake them into the image.
 6. Point liveness at `/healthz` and readiness at `/readyz`. Neither needs auth or returns data.
 7. Schedule `python -m scintilla.audit.verify` and feed `python -m scintilla.audit.export` into your SIEM.
@@ -248,6 +248,7 @@ Deployment checklist:
 | `python -m scintilla.audit.migrate` | Apply audit schema migrations (Alembic) |
 | `python -m scintilla.audit.verify` | Re-check the whole audit hash chain. Exits 1 and reports the first broken record if it finds tampering. |
 | `python -m scintilla.audit.export` | Stream the audit trail as FHIR `AuditEvent` NDJSON |
+| `python -m scintilla.fhir.jwks` | Print the public JWKS for SMART Backend Services registration |
 | `GET /healthz` | Liveness |
 | `GET /readyz` | Readiness of FHIR, the audit DB and Redis. Lists failing components by name only. |
 
@@ -307,7 +308,7 @@ tests/                # unit, security and integration suites
 - [x] CQL quality measures from an approved registry (the bundled measure is a dev sample, not clinically validated)
 - [x] Container image, dev compose stack, CI
 - [ ] HL7 Italia / FSE 2.0 profiles, and FSE consent and opposition semantics
-- [ ] SMART Backend Services (`private_key_jwt`) for FHIR service auth
+- [x] SMART Backend Services (`private_key_jwt`) for FHIR service auth
 - [ ] Clinically validated quality indicators (e.g. PNE-style)
 - [ ] Helm chart, deployment guide (on-prem and EU cloud), DPIA template
 
