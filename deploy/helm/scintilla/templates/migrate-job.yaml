@@ -1,0 +1,51 @@
+{{- if .Values.migrations.enabled }}
+# Applies audit schema migrations as the schema owner before every install and
+# upgrade (ADR-0007). The server itself only ever connects as the app role.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "scintilla.fullname" . }}-migrate
+  labels:
+    {{- include "scintilla.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-weight: "0"
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 600
+  template:
+    metadata:
+      labels:
+        {{- include "scintilla.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: migrate
+    spec:
+      restartPolicy: Never
+      # Hooks run before the release's own ServiceAccount exists: use the
+      # namespace default, with no API token mounted.
+      automountServiceAccountToken: false
+      securityContext:
+        {{- include "scintilla.podSecurityContext" . | nindent 8 }}
+      containers:
+        - name: migrate
+          image: {{ include "scintilla.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: ["python", "-m", "scintilla.audit.migrate"]
+          env:
+            {{- include "scintilla.env" . | nindent 12 }}
+          envFrom:
+            - secretRef:
+                name: {{ required "existingSecret is required" .Values.existingSecret }}
+          securityContext:
+            {{- include "scintilla.containerSecurityContext" . | nindent 12 }}
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            medium: Memory
+            sizeLimit: 16Mi
+{{- end }}

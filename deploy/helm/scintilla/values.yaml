@@ -1,0 +1,95 @@
+# Scintilla Helm values. Secrets are never set here: reference an existing
+# Kubernetes Secret (ideally synced from Vault or your cloud secret manager).
+
+image:
+  repository: registry.example.invalid/scintilla
+  tag: "0.1.0"            # pin by digest in production: set `digest` instead
+  digest: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+replicaCount: 2
+
+# Non-secret configuration, rendered as SCINTILLA_* environment variables.
+config:
+  env: prod
+  publicUrl: https://scintilla.example.invalid/mcp
+  allowedHosts: []
+  allowedOrigins: []
+  auth:
+    issuer: https://idp.example.invalid/realms/scintilla
+    jwksUri: https://idp.example.invalid/realms/scintilla/protocol/openid-connect/certs
+    algorithm: RS256
+    roleMapping: '{"idp-clinician":"clinician"}'
+  fhir:
+    baseUrl: https://fhir.example.invalid/fhir
+    sourceName: fhir
+    authMode: private_key_jwt          # client_credentials | private_key_jwt
+    tokenUrl: https://idp.example.invalid/token
+    scope: system/*.rs
+    clientId: scintilla
+    keyId: scintilla-key-1
+    signingAlgorithm: RS384
+  cql:
+    baseUrl: ""                        # empty: same as fhir.baseUrl
+    timeoutS: 60
+  consent:
+    mode: opt_out                      # opt_out | opt_in
+    consultationSystem: http://loinc.org
+    consultationCode: 59284-0
+  deid:
+    keyVersion: v1
+    smallCellThreshold: 10
+  limits:
+    requestsPerSecond: 5
+    burst: 20
+    maxResponseBytes: 500000
+
+# Name of an existing Secret holding these keys (only those your auth mode needs):
+#   SCINTILLA_DEID__HMAC_KEY, SCINTILLA_DB__URL, SCINTILLA_DB__MIGRATION_URL,
+#   SCINTILLA_REDIS__URL, SCINTILLA_FHIR__PRIVATE_KEY or SCINTILLA_FHIR__CLIENT_SECRET
+existingSecret: scintilla-secrets
+
+migrations:
+  enabled: true                        # Helm pre-install/pre-upgrade hook Job
+
+service:
+  type: ClusterIP
+  port: 8000
+
+ingress:
+  enabled: false
+  className: ""
+  host: scintilla.example.invalid
+  tlsSecretName: ""                    # TLS terminates at the ingress (TLS 1.2+)
+  annotations: {}
+
+resources:
+  requests: {cpu: 250m, memory: 256Mi}
+  limits: {cpu: "1", memory: 512Mi}
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 70
+
+podDisruptionBudget:
+  minAvailable: 1
+
+# Default-deny network policy. Egress is allowed only to the listed CIDRs/ports
+# (FHIR, IdP/JWKS, token endpoint, Postgres, Redis) plus cluster DNS.
+networkPolicy:
+  enabled: true
+  ingressFrom:                         # who may reach port 8000
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: ingress-nginx
+  egress:
+    - cidr: 10.0.0.0/8                 # replace with your FHIR/IdP/DB/Redis ranges
+      ports: [443, 5432, 6379]
+
+podAnnotations: {}
+nodeSelector: {}
+tolerations: []
+affinity: {}
