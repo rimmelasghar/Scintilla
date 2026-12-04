@@ -72,6 +72,10 @@ class Decision(BaseModel):
     allow: bool
     reason: ReasonCode
     disclosure_level: DisclosureLevel | None = None
+    # Oscuramento: items the patient obscured, removed from results silently.
+    obscured_refs: frozenset[str] = frozenset()
+    obscured_codes: frozenset[str] = frozenset()
+    obscured_labels: frozenset[str] = frozenset()
 
     @classmethod
     def deny(cls, reason: ReasonCode) -> Decision:

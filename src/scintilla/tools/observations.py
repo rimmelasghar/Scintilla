@@ -9,6 +9,7 @@ from typing import Annotated, Any, Self
 from mcp_types import ToolAnnotations
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
+from scintilla.deid.obscuring import visible
 from scintilla.deid.sanitize import (
     generalise_date,
     safe_code,
@@ -112,7 +113,10 @@ async def get_lab_history(params: GetLabHistoryInput, ctx: ToolContext) -> LabHi
     wanted = set(params.loinc_codes)
     results = [
         r
-        for r in (_project(resource, wanted, level, ctx) for resource in result.resources)
+        for r in (
+            _project(resource, wanted, level, ctx)
+            for resource in visible(result.resources, ctx.obscured)
+        )
         if r is not None
     ]
     patient = (

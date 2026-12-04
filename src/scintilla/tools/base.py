@@ -14,6 +14,7 @@ from fastmcp.tools.base import Tool, ToolResult
 from pydantic import PrivateAttr, ValidationError
 
 from scintilla.context import current_state
+from scintilla.deid.obscuring import Obscured
 from scintilla.errors import InvalidInput, PolicyDenied, ScintillaError
 from scintilla.policy.models import ReasonCode
 from scintilla.registry import Provenance, ToolContext, ToolRuntime, ToolSpec
@@ -68,6 +69,11 @@ class GovernedTool(Tool):
             measures=rt.measures,
             cql=rt.cql,
             small_cell_threshold=rt.small_cell_threshold,
+            obscured=Obscured(
+                refs=decision.obscured_refs,
+                codes=decision.obscured_codes,
+                labels=decision.obscured_labels,
+            ),
         )
         try:
             output = await self._spec.handler(params, ctx)

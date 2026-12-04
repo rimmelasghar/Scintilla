@@ -50,7 +50,8 @@ Scintilla sits between the AI and the data and handles all three.
 
 - **Task-shaped, read-only tools.** Lab history, conditions, medications, encounters, a patient summary, an exact patient lookup and quality measures. There are no free-form FHIR queries, no raw CQL and no write operations.
 - **OAuth 2.1 resource server.** Scintilla validates JWTs from your identity provider (Keycloak, Entra ID, regional SSO): signature, issuer, audience, expiry, scopes, and asymmetric algorithms only. It never forwards the caller's token.
-- **Deny-by-default policy.** Every call needs the right scope, role and declared purpose of use, plus an active care relationship (FHIR `CareTeam`) and no consent opt-out (FHIR `Consent`).
+- **Deny-by-default policy.** Every call needs the right scope, role and declared purpose of use, plus an active care relationship (FHIR `CareTeam`).
+- **FSE 2.0 consent.** Patient opposition (overall or for specific purposes), *oscuramento* of individual records, codes or confidentiality labels (hidden without a trace), and an optional opt-in mode that requires an explicit consultation consent.
 - **Data minimisation.** Each tool returns only the fields on its allowlist. Narrative and free text are never returned, and labels come from Scintilla's own terminology tables, not from FHIR text fields. Outside treatment, identifiers become keyed pseudonyms and dates are generalised.
 - **Tamper-evident audit.** Every call, allowed or denied, is written to append-only PostgreSQL in a SHA-256 hash chain. If the audit write fails, the call is denied. Records export as FHIR `AuditEvent`s.
 - **Quality indicators computed by an engine, not the LLM.** Only CQL measures in an approved registry can run, each checked against a recorded hash first. Results are aggregate counts with small-cell suppression.
@@ -98,6 +99,7 @@ Every result carries a `provenance` block: source name, retrieval time, disclosu
 | Authentication | JWT validation against your IdP's JWKS: `iss`, `aud` (= `SCINTILLA_PUBLIC_URL`), `exp`, required scope, asymmetric algorithms only |
 | Confused deputy | No token passthrough. FHIR and the CQL engine are called with Scintilla's own OAuth client credentials. |
 | Authorization | Deny by default: scope → purpose → role → care relationship → consent. Any error in a check is a denial. |
+| Patient choices (FSE 2.0) | Opposition blocks the purposes it names; obscured records are removed before projection, with no marker; optional opt-in consultation consent |
 | Over-disclosure | Field allowlists, task-shaped tools, result caps, pseudonymisation and date generalisation below identified level |
 | Enumeration | Exact-match lookup only, a care-relationship check, rate limits per caller, and an audit record for every attempt |
 | Prompt injection via data | FHIR text is never returned; codes are format-checked; labels come from Scintilla's own tables |
@@ -214,6 +216,7 @@ All settings are environment variables with the `SCINTILLA_` prefix, validated a
 | `SCINTILLA_DB__URL` / `__MIGRATION_URL` | Audit database as the app role (runtime) and as the schema owner (migrations) |
 | `SCINTILLA_REDIS__URL` | Shared rate-limit counters |
 | `SCINTILLA_DEID__HMAC_KEY`, `__KEY_VERSION` | Pseudonymisation key (at least 32 characters, from a secret manager) and its version prefix |
+| `SCINTILLA_CONSENT__MODE`, `__CONSULTATION_CODE` | `opt_out` (default) or `opt_in`, and the Consent category your regional FSE uses for consultation consent |
 | `SCINTILLA_DEID__SMALL_CELL_THRESHOLD` | k for small-cell suppression (default 10) |
 | `SCINTILLA_LIMITS__REQUESTS_PER_SECOND`, `__BURST`, `__MAX_RESPONSE_BYTES` | Rate and response-size limits |
 
@@ -306,7 +309,8 @@ tests/                # unit, security and integration suites
 - [x] Redis rate limiting, Host/Origin guard, readiness checks
 - [x] CQL quality measures from an approved registry (the bundled measure is a dev sample, not clinically validated)
 - [x] Container image, dev compose stack, CI
-- [ ] HL7 Italia / FSE 2.0 profiles, and FSE consent and opposition semantics
+- [x] FSE 2.0 consent semantics: opposition by purpose, oscuramento, opt-in consultation consent
+- [ ] HL7 Italia / FSE 2.0 profile-specific mappings, confirmed per region
 - [ ] SMART Backend Services (`private_key_jwt`) for FHIR service auth
 - [ ] Clinically validated quality indicators (e.g. PNE-style)
 - [ ] Helm chart, deployment guide (on-prem and EU cloud), DPIA template

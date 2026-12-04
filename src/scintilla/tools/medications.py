@@ -11,6 +11,7 @@ from enum import StrEnum
 from mcp_types import ToolAnnotations
 from pydantic import BaseModel, ConfigDict, Field
 
+from scintilla.deid.obscuring import visible
 from scintilla.deid.sanitize import generalise_date, safe_fhir_id
 from scintilla.fhir import queries
 from scintilla.fhir.client import FhirResource
@@ -102,7 +103,10 @@ async def get_medications(params: GetMedicationsInput, ctx: ToolContext) -> Medi
     )
     items = [
         m
-        for m in (project_medication(r, ctx, ctx.disclosure_level) for r in result.resources)
+        for m in (
+            project_medication(r, ctx, ctx.disclosure_level)
+            for r in visible(result.resources, ctx.obscured)
+        )
         if m is not None
     ]
     return MedicationList(

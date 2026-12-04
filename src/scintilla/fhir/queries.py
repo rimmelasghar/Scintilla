@@ -50,8 +50,8 @@ def care_team_membership(*, patient_id: str, practitioner_id: str) -> SearchPara
     ]
 
 
-def active_consents(*, patient_id: str) -> SearchParams:
-    return [("patient", _check_id(patient_id)), ("status", "active"), ("_count", "50")]
+def active_consents(*, patient_id: str, count: int = 50) -> SearchParams:
+    return [("patient", _check_id(patient_id)), ("status", "active"), ("_count", str(count))]
 
 
 def _check_codes(values: list[str]) -> str:
