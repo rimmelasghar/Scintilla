@@ -2,7 +2,7 @@
 # Multi-stage: dependencies installed from uv.lock with hashes; runtime is slim,
 # non-root, and works on a read-only root filesystem.
 
-FROM ghcr.io/astral-sh/uv:0.12.21 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.13 AS uv
 
 FROM python:3.12.16-slim-bookworm AS build
 COPY --from=uv /uv /bin/uv
