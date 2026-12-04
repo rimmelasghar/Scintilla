@@ -1,0 +1,62 @@
+{
+  "measure_id": "lap-cholecystectomy-los-3-days",
+  "period_start": "2025-01-01",
+  "period_end": "2025-12-31",
+  "note": "Synthetic cohort for clinical review. Reviewers check each 'why' and expected result against the PNE definition.",
+  "cases": [
+    {
+      "patient": "chole-01",
+      "expect": {
+        "initial-population": true,
+        "denominator": true,
+        "numerator": true
+      },
+      "why": "Laparoscopic cholecystectomy, discharged 2 days after surgery."
+    },
+    {
+      "patient": "chole-02",
+      "expect": {
+        "initial-population": true,
+        "denominator": true,
+        "numerator": false
+      },
+      "why": "Discharged 3 days after surgery: boundary case, not under 3 days."
+    },
+    {
+      "patient": "chole-03",
+      "expect": {
+        "initial-population": false,
+        "denominator": false,
+        "numerator": false
+      },
+      "why": "Open cholecystectomy (51.22), not laparoscopic: excluded."
+    },
+    {
+      "patient": "chole-04",
+      "expect": {
+        "initial-population": false,
+        "denominator": false,
+        "numerator": false
+      },
+      "why": "Short-stay encounter, not an ordinary inpatient admission: excluded."
+    },
+    {
+      "patient": "chole-05",
+      "expect": {
+        "initial-population": true,
+        "denominator": true,
+        "numerator": true
+      },
+      "why": "Inpatient admission discharged the same day as surgery: 0 days."
+    },
+    {
+      "patient": "chole-06",
+      "expect": {
+        "initial-population": false,
+        "denominator": false,
+        "numerator": false
+      },
+      "why": "Admitted in 2026, outside the 2025 measurement period: excluded."
+    }
+  ]
+}

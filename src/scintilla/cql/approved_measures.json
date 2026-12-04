@@ -9,7 +9,36 @@
     "library_url": "http://scintilla.dev/fhir/Library/ScintillaDiabetesHbA1cTesting",
     "library_version": "0.1.0",
     "library_sha256": "05ccae6418eb3d54f3f0953d737a68f95a1f02f2c09b9aa987eef5855bec0c45",
-    "reviewer": "dev-sample (not clinically reviewed)",
-    "approved_on": "2026-11-27"
+    "status": "draft",
+    "author": "Scintilla engineering",
+    "source": "Dev sample to exercise the registry pipeline; not a PNE indicator."
+  },
+  {
+    "id": "hip-fracture-surgery-2-days",
+    "version": "0.1.0",
+    "title_it": "Frattura del collo del femore nell'anziano: intervento chirurgico entro 2 giorni",
+    "title_en": "Hip fracture in patients 65+: surgery within 2 days",
+    "description": "DRAFT, not clinically validated. Patients aged 65+ admitted with femoral neck fracture (ICD-9-CM 820.x) operated within 48 hours. Patient-based; PNE exclusions not yet applied.",
+    "measure_url": "http://scintilla.dev/fhir/Measure/hip-fracture-surgery-2-days",
+    "library_url": "http://scintilla.dev/fhir/Library/ScintillaHipFractureSurgery2Days",
+    "library_version": "0.1.0",
+    "library_sha256": "9652194da7df86004d474d4c1da347cbb7bf0d7a253ec82a8e02d77bf91f08da",
+    "status": "draft",
+    "author": "Scintilla engineering",
+    "source": "Modelled on the AGENAS Programma Nazionale Esiti hip fracture timeliness indicator; to be checked against the current PNE protocol."
+  },
+  {
+    "id": "lap-cholecystectomy-los-3-days",
+    "version": "0.1.0",
+    "title_it": "Colecistectomia laparoscopica: degenza post-operatoria inferiore a 3 giorni",
+    "title_en": "Laparoscopic cholecystectomy: post-operative stay under 3 days",
+    "description": "DRAFT, not clinically validated. Ordinary admissions with laparoscopic cholecystectomy (ICD-9-CM 51.23) discharged less than 3 days after surgery. Patient-based; PNE exclusions not yet applied.",
+    "measure_url": "http://scintilla.dev/fhir/Measure/lap-cholecystectomy-los-3-days",
+    "library_url": "http://scintilla.dev/fhir/Library/ScintillaLapCholecystectomyLos",
+    "library_version": "0.1.0",
+    "library_sha256": "5ed46252a2b6ce551a0794c6d5917e2b37a1c43bda0e5fe78660a2ea88364bb2",
+    "status": "draft",
+    "author": "Scintilla engineering",
+    "source": "Modelled on the AGENAS Programma Nazionale Esiti laparoscopic cholecystectomy length-of-stay indicator; to be checked against the current PNE protocol."
   }
 ]

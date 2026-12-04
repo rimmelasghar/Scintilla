@@ -159,7 +159,9 @@ def create_app(
         fhir=fhir,
         pseudonymizer=pseudonymizer,
         source=settings.fhir.source_name,
-        measures=MeasureRegistry.load(settings.cql.registry_path),
+        measures=MeasureRegistry.load(
+            settings.cql.registry_path, allow_drafts=settings.env is Environment.DEV
+        ),
         cql=CqlEngine(cql_client),
         small_cell_threshold=settings.deid.small_cell_threshold,
         profile=profile,

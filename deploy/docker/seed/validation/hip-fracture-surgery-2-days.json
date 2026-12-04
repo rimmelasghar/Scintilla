@@ -1,0 +1,80 @@
+{
+  "measure_id": "hip-fracture-surgery-2-days",
+  "period_start": "2025-01-01",
+  "period_end": "2025-12-31",
+  "note": "Synthetic cohort for clinical review. Reviewers check each 'why' and expected result against the PNE definition.",
+  "cases": [
+    {
+      "patient": "hip-01",
+      "expect": {
+        "initial-population": true,
+        "denominator": true,
+        "numerator": true
+      },
+      "why": "80 years old, femoral neck fracture, open reduction with internal fixation 30 hours after admission."
+    },
+    {
+      "patient": "hip-02",
+      "expect": {
+        "initial-population": true,
+        "denominator": true,
+        "numerator": false
+      },
+      "why": "72 years old, operated 72 hours after admission: in the denominator, not in time."
+    },
+    {
+      "patient": "hip-03",
+      "expect": {
+        "initial-population": false,
+        "denominator": false,
+        "numerator": false
+      },
+      "why": "64 years old at admission: below the age threshold, excluded."
+    },
+    {
+      "patient": "hip-04",
+      "expect": {
+        "initial-population": false,
+        "denominator": false,
+        "numerator": false
+      },
+      "why": "Ambulatory encounter, not an inpatient admission: excluded."
+    },
+    {
+      "patient": "hip-05",
+      "expect": {
+        "initial-population": false,
+        "denominator": false,
+        "numerator": false
+      },
+      "why": "Admitted in 2024, outside the 2025 measurement period: excluded."
+    },
+    {
+      "patient": "hip-06",
+      "expect": {
+        "initial-population": true,
+        "denominator": true,
+        "numerator": false
+      },
+      "why": "90 years old, femoral neck fracture, not operated: in the denominator, not in the numerator."
+    },
+    {
+      "patient": "hip-07",
+      "expect": {
+        "initial-population": true,
+        "denominator": true,
+        "numerator": true
+      },
+      "why": "70 years old, operated exactly 48 hours after admission: boundary case, counts as in time (<= 48h)."
+    },
+    {
+      "patient": "hip-08",
+      "expect": {
+        "initial-population": true,
+        "denominator": true,
+        "numerator": true
+      },
+      "why": "75 years old, total hip replacement 10 hours after admission."
+    }
+  ]
+}

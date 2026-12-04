@@ -12,6 +12,7 @@ import base64
 import binascii
 import hashlib
 import logging
+import re
 from dataclasses import dataclass
 from datetime import date
 
@@ -22,6 +23,8 @@ from scintilla.fhir.client import FhirClient
 from scintilla.policy.models import ReasonCode
 
 logger = logging.getLogger(__name__)
+
+_PATIENT_ID = re.compile(r"^[A-Za-z0-9\-.]{1,64}$")
 
 POPULATION_CODES = (
     "initial-population",
@@ -64,6 +67,26 @@ class CqlEngine:
         ]
         if organization_id is not None:
             params.append(("subject", f"Organization/{organization_id}"))
+        report = await self._client.operation("Measure", measure_id, "$evaluate-measure", params)
+        if report.get("resourceType") != "MeasureReport":
+            raise UpstreamError()
+        return _parse_report(report)
+
+    async def evaluate_subject(
+        self, measure: ApprovedMeasure, *, period_start: date, period_end: date, patient_id: str
+    ) -> PopulationReport:
+        """One patient's population membership. For the validation harness only:
+        no MCP tool calls this, so patient-level results never reach a client."""
+        await self._check_library(measure)
+        measure_id = await self._resolve_measure(measure)
+        if not _PATIENT_ID.fullmatch(patient_id):
+            raise ValueError("invalid patient id")
+        params = [
+            ("periodStart", period_start.isoformat()),
+            ("periodEnd", period_end.isoformat()),
+            ("reportType", "subject"),
+            ("subject", f"Patient/{patient_id}"),
+        ]
         report = await self._client.operation("Measure", measure_id, "$evaluate-measure", params)
         if report.get("resourceType") != "MeasureReport":
             raise UpstreamError()
