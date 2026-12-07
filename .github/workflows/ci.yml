@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The release workflow runs the full CI before publishing anything.
+  workflow_call:
 
 permissions:
   contents: read
@@ -96,7 +98,7 @@ jobs:
       - run: docker compose -f deploy/docker/compose.dev.yml up -d --build
       - name: wait for seed and server
         run: |
-          for i in $(seq 1 90); do
+          for _ in $(seq 1 90); do
             if curl -fsS http://127.0.0.1:8000/readyz >/dev/null 2>&1 && \
                [ "$(docker inspect -f '{{.State.Status}}' scintilla-dev-seed-1)" = "exited" ]; then
               exit 0

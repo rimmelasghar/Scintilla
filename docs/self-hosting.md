@@ -70,8 +70,10 @@ install -d -m 700 /etc/scintilla
 git clone https://github.com/rimmelasghar/Scintilla.git /opt/scintilla
 cd /opt/scintilla && git checkout v0.1.0
 
-# Build the image (or pull it from your registry: see §10)
-docker build -f deploy/docker/Dockerfile -t scintilla:0.1.0 .
+# Use the published, signed image (verify it, see deployment.md §2) ...
+docker pull ghcr.io/rimmelasghar/scintilla:0.1.1
+# ... or build it yourself
+docker build -f deploy/docker/Dockerfile -t scintilla:0.1.1 .
 ```
 
 Harden the host as you would any server holding health data: SSH keys only, a firewall allowing only 443 inbound (and SSH from your admin network), automatic security updates, and time sync (NTP). Token validation depends on an accurate clock.

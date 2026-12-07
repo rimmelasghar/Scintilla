@@ -16,6 +16,11 @@ COPY src ./src
 RUN uv sync --frozen --no-dev --no-editable
 
 FROM python:3.12.16-slim-bookworm AS runtime
+# Apply Debian security updates: the release scan fails on fixable HIGH/CRITICAL
+# OS findings, and the pinned base image lags behind the security archive.
+RUN apt-get update \
+ && apt-get upgrade -y --no-install-recommends \
+ && rm -rf /var/lib/apt/lists/*
 RUN groupadd --system --gid 10001 scintilla \
  && useradd --system --uid 10001 --gid scintilla --no-create-home --shell /usr/sbin/nologin scintilla
 COPY --from=build --chown=root:root /app/.venv /app/.venv

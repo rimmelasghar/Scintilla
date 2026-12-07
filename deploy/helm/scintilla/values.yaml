@@ -2,8 +2,10 @@
 # Kubernetes Secret (ideally synced from Vault or your cloud secret manager).
 
 image:
-  repository: registry.example.invalid/scintilla
-  tag: "0.1.0"            # pin by digest in production: set `digest` instead
+  # Published by the release workflow (signed, with SBOM). Mirror it to your own
+  # registry if your cluster can't pull from ghcr.io.
+  repository: ghcr.io/rimmelasghar/scintilla
+  tag: "0.1.1"            # pin by digest in production: set `digest` instead
   digest: ""
   pullPolicy: IfNotPresent
 imagePullSecrets: []

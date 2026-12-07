@@ -4,6 +4,17 @@ All notable changes to Scintilla are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-07
+
+First release with published packages.
+
+### Added
+- Release workflow (`.github/workflows/release.yml`). On a version tag it runs the full CI, builds the image, fails on fixable HIGH or CRITICAL vulnerabilities (Trivy), generates a CycloneDX SBOM, signs the image and attests the SBOM with keyless cosign, pushes the image to `ghcr.io/rimmelasghar/scintilla`, pushes the Helm chart to `oci://ghcr.io/rimmelasghar/charts/scintilla`, and creates the GitHub Release.
+
+### Changed
+- The container image applies Debian security updates at build time (fixes HIGH findings in PAM, zstd and zlib from the base image).
+- The Helm chart's default image is now `ghcr.io/rimmelasghar/scintilla`.
+
 ## [0.1.0] - 2026-12-07
 
 First release. Ready for evaluation and pilots. Real patient data is for a deploying organisation that has completed [docs/go-live-checklist.md](docs/go-live-checklist.md).
@@ -21,5 +32,6 @@ First release. Ready for evaluation and pilots. Real patient data is for a deplo
 - **Deployment:** Dockerfile, dev and production Docker Compose, a hardened Helm chart verified on Kubernetes 1.36 (Helm 3 and 4), a local Kubernetes trial (`deploy/helm/examples/local/`), deployment and self-hosting guides, go-live checklist, DPIA and Art. 30 templates, load-test script.
 - **Project:** Apache-2.0 license, `CONTRIBUTING.md`, `SECURITY.md`, this changelog, pull request and issue templates, and a README "Responsible use" section (deployers are data controllers).
 
-[Unreleased]: https://github.com/rimmelasghar/Scintilla/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/rimmelasghar/Scintilla/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/rimmelasghar/Scintilla/releases/tag/v0.1.1
 [0.1.0]: https://github.com/rimmelasghar/Scintilla/releases/tag/v0.1.0
