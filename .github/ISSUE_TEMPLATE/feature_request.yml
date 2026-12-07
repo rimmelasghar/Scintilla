@@ -1,0 +1,43 @@
+name: Feature or contribution proposal
+description: Propose a new tool, measure, regional profile, integration or improvement
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Changes to authentication, policy, audit, de-identification, deployment security, new dependencies or write capability need a maintainer's agreement **before** work starts (see CONTRIBUTING.md).
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - New read-only tool
+        - Quality measure
+        - Regional profile (HL7 Italia / FSE)
+        - Identity provider / auth integration
+        - Deployment or operations
+        - Documentation or translation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem it solves
+      description: Who needs this, and why?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: For a tool, list inputs, outputs, scopes and purposes, and what it must NOT return.
+    validations:
+      required: true
+  - type: textarea
+    id: security
+    attributes:
+      label: Security and privacy impact
+      description: Data exposed, roles and purposes, consent and audit implications, new outbound calls or dependencies.
+    validations:
+      required: true

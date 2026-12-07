@@ -33,6 +33,7 @@ Scintilla is a [Model Context Protocol](https://modelcontextprotocol.io) (MCP) s
 - [Development](#development)
 - [Project layout](#project-layout)
 - [Status and roadmap](#status-and-roadmap)
+- [Responsible use](#responsible-use)
 - [Documentation](#documentation)
 - [Disclaimer](#disclaimer)
 
@@ -281,7 +282,7 @@ The suite runs FHIR mocked with `respx` and the server through FastMCP's in-memo
 - the HTTP guards
 - a check that every codice fiscale in the repo is fake
 
-Contributor and AI-agent rules live in the maintainers' guidelines. Use synthetic data only, never weaken a security test, and ask before adding a dependency.
+Contributions are welcome: read [CONTRIBUTING.md](CONTRIBUTING.md) first. In short: synthetic data only, never weaken a security test, and ask before changing auth, policy, audit or dependencies.
 
 ## Project layout
 
@@ -306,7 +307,7 @@ tests/                # unit, security and integration suites
 
 ## Status and roadmap
 
-**Early stage: don't use it with real patient data yet.** The security controls are implemented and tested, but there has been no external security review or clinical validation. Development and demos use synthetic data only.
+**Pre-1.0.** The security controls are implemented and tested. There has been no independent security review yet, and the bundled quality measures are unvalidated drafts. Development and demos use synthetic data only. See [Responsible use](#responsible-use) before deploying with real data.
 
 - [x] Read-only MCP tools over FHIR R4
 - [x] OAuth 2.1 resource server, deny-by-default policy, care-relationship and consent checks
@@ -324,6 +325,19 @@ tests/                # unit, security and integration suites
 - [ ] **Clinical sign-off:** reviewers validate the drafts using [docs/quality-measures.md](docs/quality-measures.md)
 - [x] Helm chart, deployment guide (on-prem and EU cloud), DPIA and Art. 30 templates, go-live checklist, load-test script
 
+## Responsible use
+
+Scintilla is open-source software, provided "as is" under the Apache License 2.0, without warranty. The project publishes software; it doesn't process anyone's health data.
+
+**Each organisation that deploys Scintilla with real patient data is the data controller** (or a processor acting for one) and is responsible for:
+- a lawful basis under GDPR Art. 6 and 9, and a DPIA approved by its DPO (Art. 35)
+- its own security assessment and penetration test of the deployment
+- choosing and contracting the AI client and model that will see the minimised data
+- confirming its regional profile and validating every quality measure it enables
+- everything in [docs/go-live-checklist.md](docs/go-live-checklist.md)
+
+Scintilla enforces part of this itself. In production it refuses to start with an unconfirmed regional profile, and it runs only clinically validated measures. Contributors and maintainers never use real patient data, including in local development.
+
 ## Documentation
 
 - [`docs/tools.md`](docs/tools.md): every tool's inputs, outputs, scopes, purposes and withheld fields
@@ -331,6 +345,7 @@ tests/                # unit, security and integration suites
 - [`docs/compliance/`](docs/compliance/): DPIA and Art. 30 templates
 - [`docs/adr/`](docs/adr/): architecture decision records (framework, no token passthrough, read-only tools, audit, CQL, rate limiting, migrations, Host/Origin guard)
 - [`.env.example`](.env.example): every configuration option
+- [`CONTRIBUTING.md`](CONTRIBUTING.md), [`SECURITY.md`](SECURITY.md), [`CHANGELOG.md`](CHANGELOG.md)
 
 ## Disclaimer
 

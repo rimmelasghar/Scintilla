@@ -1,0 +1,44 @@
+name: Bug report
+description: Something doesn't work as documented
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste real patient data, tokens, keys or production logs.** Reproduce with the synthetic dev stack.
+        Security problems go to the private vulnerability report, not here.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce (synthetic data only)
+      placeholder: |
+        1. Start the dev stack
+        2. Call get_lab_history with ...
+        3. See error reason code ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Error reason code and correlation ID
+      description: Reason codes and correlation IDs are safe to share. Don't paste request payloads or tool results.
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Confirmation
+      options:
+        - label: This report contains no real patient data, credentials or tokens.
+          required: true
