@@ -4,17 +4,9 @@ All notable changes to Scintilla are documented here. The format follows [Keep a
 
 ## [Unreleased]
 
-### Added
-- `CONTRIBUTING.md`, `SECURITY.md`, this changelog, and pull request and issue templates.
-- README "Responsible use" section: deployers are data controllers and must complete the go-live checklist.
-- Local Kubernetes trial: `deploy/helm/examples/local/` and a "Try it locally first" section in `docs/deployment.md`. The chart was verified on Docker Desktop Kubernetes 1.36 with Helm 4.3: migration hook, readiness, rolling upgrade, pod hardening and the audit chain across replicas.
+## [0.1.0] - 2026-12-07
 
-### Changed
-- README status: 0.1 is ready for pilots, and for real patient data once a deployer completes the go-live checklist.
-
-## [0.1.0]
-
-First public release. **Not for real patient data until a deployer completes [docs/go-live-checklist.md](docs/go-live-checklist.md).**
+First release. Ready for evaluation and pilots. Real patient data is for a deploying organisation that has completed [docs/go-live-checklist.md](docs/go-live-checklist.md).
 
 ### Added
 - **MCP server** (FastMCP 4.2.6, Streamable HTTP) with eight read-only tools: `find_patient`, `get_patient_summary`, `get_lab_history`, `get_conditions`, `get_medications` (prescriptions and medication statements), `get_encounters`, `list_quality_measures`, `evaluate_quality_measure`.
@@ -26,7 +18,8 @@ First public release. **Not for real patient data until a deployer completes [do
 - **Quality measures:** approved registry with Library hash checks, `draft`/`validated` gate, cohort-based validation harness, draft PNE-style indicators (ADR-0005, ADR-0013).
 - **Regional profiles:** HL7 Italia / FSE identifier and code-system mappings with a conformance probe; production refuses unconfirmed mappings (ADR-0012).
 - **Hardening:** Redis rate limiting shared across replicas (ADR-0008), strict Host/Origin validation (ADR-0009), log redaction, opaque errors with correlation IDs.
-- **Deployment:** Dockerfile, dev and production Docker Compose, hardened Helm chart, deployment and self-hosting guides, go-live checklist, DPIA and Art. 30 templates, load-test script.
+- **Deployment:** Dockerfile, dev and production Docker Compose, a hardened Helm chart verified on Kubernetes 1.36 (Helm 3 and 4), a local Kubernetes trial (`deploy/helm/examples/local/`), deployment and self-hosting guides, go-live checklist, DPIA and Art. 30 templates, load-test script.
+- **Project:** Apache-2.0 license, `CONTRIBUTING.md`, `SECURITY.md`, this changelog, pull request and issue templates, and a README "Responsible use" section (deployers are data controllers).
 
 [Unreleased]: https://github.com/rimmelasghar/Scintilla/compare/v0.1.0...HEAD
 [0.1.0]: https://github.com/rimmelasghar/Scintilla/releases/tag/v0.1.0
