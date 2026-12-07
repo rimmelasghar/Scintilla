@@ -1,3 +1,9 @@
 # Known-fake findings only. Each entry names one finding in one commit; justify every line.
 # Fake JWT literal in an early commit of the log-redaction test; the test now builds it at runtime.
 68eeafd4a6aec5242fdce9f920a338559fcfadfa:tests/security/test_log_redaction.py:jwt:11
+# Placeholder PEM ("...your key...") in the self-hosting config template.
+b83a734c438925c84252fbc2e08d9308a4aabe52:docs/self-hosting.md:private-key:132
+# "keyId: scintilla-key-1" is a key identifier label in Helm values, not a key.
+5fcd3b5ed100d9a157212a4b545d26d8b514c98b:deploy/helm/scintilla/values.yaml:generic-api-key:31
+# Deliberately invalid PEM ("not-a-key-TSTSECRET") proving bad keys are refused.
+c39af081140a1922ae338290aa960bd152893f8d:tests/unit/test_smart_backend.py:private-key:135
