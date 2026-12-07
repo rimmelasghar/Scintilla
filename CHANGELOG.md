@@ -7,6 +7,10 @@ All notable changes to Scintilla are documented here. The format follows [Keep a
 ### Added
 - `CONTRIBUTING.md`, `SECURITY.md`, this changelog, and pull request and issue templates.
 - README "Responsible use" section: deployers are data controllers and must complete the go-live checklist.
+- Local Kubernetes trial: `deploy/helm/examples/local/` and a "Try it locally first" section in `docs/deployment.md`. The chart was verified on Docker Desktop Kubernetes 1.36 with Helm 4.3: migration hook, readiness, rolling upgrade, pod hardening and the audit chain across replicas.
+
+### Changed
+- README status: 0.1 is ready for pilots, and for real patient data once a deployer completes the go-live checklist.
 
 ## [0.1.0]
 

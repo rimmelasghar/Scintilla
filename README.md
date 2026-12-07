@@ -307,23 +307,39 @@ tests/                # unit, security and integration suites
 
 ## Status and roadmap
 
-**Pre-1.0.** The security controls are implemented and tested. There has been no independent security review yet, and the bundled quality measures are unvalidated drafts. Development and demos use synthetic data only. See [Responsible use](#responsible-use) before deploying with real data.
+**Version 0.1: feature-complete for its first release, and ready for pilots.** The software side of going live is done. What remains for real patient data is each deploying organisation's own approvals.
 
-- [x] Read-only MCP tools over FHIR R4
-- [x] OAuth 2.1 resource server, deny-by-default policy, care-relationship and consent checks
-- [x] De-identification: allowlisted projection, keyed pseudonyms, small-cell suppression
-- [x] Append-only, hash-chained audit with FHIR `AuditEvent` export
+| Use | Ready? |
+|---|---|
+| Evaluation and demos with synthetic data (laptop, Docker Compose, Kubernetes) | **Yes** |
+| A pilot on a hospital's or region's staging environment with test data | **Yes**: follow [docs/self-hosting.md](docs/self-hosting.md) or [docs/deployment.md](docs/deployment.md) |
+| Production with real patient data | **Yes, once the deploying organisation completes [docs/go-live-checklist.md](docs/go-live-checklist.md)**: its DPIA, penetration test, regional profile confirmation and clinical validation of any measure it enables. Scintilla enforces the last two: in production it won't start with an unconfirmed profile and won't run draft measures. See [Responsible use](#responsible-use). |
+
+**Done in 0.1**
+- [x] Eight read-only MCP tools over FHIR R4, including medication statements and referenced medications
+- [x] OAuth 2.1 resource server; SMART Backend Services (`private_key_jwt`) for FHIR service auth; no token passthrough
+- [x] Deny-by-default policy with role, purpose, care-relationship and consent checks
+- [x] FSE 2.0 consent: opposition by purpose, oscuramento without a trace, opt-in consultation consent
+- [x] De-identification: allowlisted projection, keyed pseudonyms, small-cell suppression, log redaction
+- [x] Append-only, hash-chained, fail-closed audit, with FHIR `AuditEvent` export
+- [x] Regional HL7 Italia / FSE profiles with a conformance probe (ADR-0012)
+- [x] Quality measures: approved registry, clinical validation gate and cohort harness (ADR-0013); draft PNE-style indicators
 - [x] Redis rate limiting, Host/Origin guard, readiness checks
-- [x] CQL quality measures from an approved registry (the bundled measure is a dev sample, not clinically validated)
-- [x] Container image, dev compose stack, CI
-- [x] FSE 2.0 consent semantics: opposition by purpose, oscuramento, opt-in consultation consent
-- [x] Regional HL7 Italia / FSE profiles with a conformance probe; production refuses unconfirmed mappings (ADR-0012)
-- [ ] **Per region:** confirm the profile with that region's FSE team using the probe report
-- [x] SMART Backend Services (`private_key_jwt`) for FHIR service auth
-- [x] Clinical validation gate for quality measures: `draft`/`validated` status, cohort-based validation harness in CI (ADR-0013)
-- [x] Draft PNE-style indicators: hip fracture surgery within 2 days, laparoscopic cholecystectomy stay under 3 days
-- [ ] **Clinical sign-off:** reviewers validate the drafts using [docs/quality-measures.md](docs/quality-measures.md)
-- [x] Helm chart, deployment guide (on-prem and EU cloud), DPIA and Art. 30 templates, go-live checklist, load-test script
+- [x] Docker image, dev and production Compose, Helm chart tested on Kubernetes, CI with security gates
+- [x] Self-hosting and Kubernetes guides, go-live checklist, DPIA and Art. 30 templates, load-test script
+
+**Done by each deploying organisation** (no code needed)
+- [ ] Confirm the regional profile with the region's FSE team using the probe report
+- [ ] Clinical sign-off for each quality measure it enables ([docs/quality-measures.md](docs/quality-measures.md))
+- [ ] DPIA, penetration test and the rest of [docs/go-live-checklist.md](docs/go-live-checklist.md)
+
+**Next** (contributions welcome)
+- [ ] Reference Keycloak setup with SPID/CIE federation notes and claim mappers
+- [ ] Practitioner lookup from the codice fiscale claim (SPID/CIE identities)
+- [ ] Alerts on repeated access to the same patient
+- [ ] Prometheus metrics endpoint
+- [ ] Italian translation of the guides
+- [ ] More PNE indicators, and admission-based counting with PNE exclusions
 
 ## Responsible use
 
