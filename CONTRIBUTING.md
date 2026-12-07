@@ -96,6 +96,15 @@ Report the results honestly in the pull request. If something fails or you could
 - Fill in the pull request template, including the **security impact** section.
 - Changes to architecture or the security model need an ADR in `docs/adr/`. New settings go in `.env.example`.
 
+## Releasing (maintainers)
+
+1. Bump the version in `pyproject.toml` and `deploy/helm/scintilla/Chart.yaml` (`version` and `appVersion`), and the default image tag in `values.yaml`. Run `uv lock`.
+2. Move the `[Unreleased]` entries in `CHANGELOG.md` into a new `[x.y.z] - date` section.
+3. Merge to `main`, then optionally test with a pre-release tag: `git tag -a vx.y.z-rc.1 -m "..." && git push origin vx.y.z-rc.1`.
+4. Tag the release: `git tag -a vx.y.z -m "Scintilla x.y.z" && git push origin vx.y.z`.
+
+The release workflow does the rest: full CI, image build, vulnerability scan, SBOM, cosign signature and attestation, image and chart push to GHCR, and the GitHub Release. It refuses to run if the tag, `pyproject.toml`, `Chart.yaml` and `CHANGELOG.md` disagree. Accepted vulnerability findings go in `.trivyignore`, each with a justification.
+
 ## Reporting security issues
 
 Don't open a public issue. See [SECURITY.md](SECURITY.md).

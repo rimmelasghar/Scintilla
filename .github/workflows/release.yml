@@ -1,0 +1,196 @@
+name: release
+
+# Publishes a tagged version: container image (scanned, with SBOM, signed),
+# Helm chart (OCI) and a GitHub Release with the changelog notes.
+#
+#   git tag -a v0.2.0 -m "Scintilla 0.2.0" && git push origin v0.2.0
+#
+# Or run it manually: "dry_run" builds, scans and produces the SBOM without
+# pushing, signing or releasing anything.
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to release, e.g. v0.1.0"
+        required: true
+      dry_run:
+        description: "Build, scan and SBOM only; publish nothing"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/scintilla
+  CHART_REPO: oci://ghcr.io/${{ github.repository_owner }}/charts
+  HELM_VERSION: v3.22.1
+  HELM_SHA256: 896cf63684a42a723d61c980369d6e588330927deb13676ca0d85006dd6da0ea
+
+jobs:
+  ci:
+    name: full CI on the release commit
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+      pull-requests: read
+
+  release:
+    name: build, scan, sign and publish
+    needs: ci
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write      # GitHub Release
+      packages: write      # push image and chart to GHCR
+      id-token: write      # keyless cosign signing (OIDC)
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+
+      - name: check that tag, package and chart versions agree
+        run: |
+          version="${TAG#v}"
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]] || { echo "bad tag $TAG"; exit 1; }
+          py=$(grep -m1 '^version = ' pyproject.toml | cut -d'"' -f2)
+          chart=$(grep -m1 '^version:' deploy/helm/scintilla/Chart.yaml | awk '{print $2}')
+          app=$(grep -m1 '^appVersion:' deploy/helm/scintilla/Chart.yaml | cut -d'"' -f2)
+          # A pre-release tag (v0.2.0-rc.1) tests the release of 0.2.0.
+          base="${version%%-*}"
+          echo "tag=$version base=$base pyproject=$py chart=$chart appVersion=$app"
+          if [ "$py" != "$base" ] || [ "$chart" != "$base" ] || [ "$app" != "$base" ]; then
+            echo "version mismatch: bump pyproject.toml and Chart.yaml before tagging"; exit 1
+          fi
+          grep -q "^## \[$base\]" CHANGELOG.md || { echo "CHANGELOG.md has no [$base] section"; exit 1; }
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "BASE_VERSION=$base" >> "$GITHUB_ENV"
+
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - name: build image (local, for scanning)
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: deploy/docker/Dockerfile
+          load: true
+          tags: scintilla:scan
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.version=${{ env.VERSION }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.licenses=Apache-2.0
+          cache-to: type=gha,mode=max
+          cache-from: type=gha
+
+      - name: vulnerability scan (fails on fixable HIGH/CRITICAL)
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: scintilla:scan
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+          trivyignores: .trivyignore
+
+      - name: SBOM (CycloneDX)
+        uses: anchore/sbom-action@dfcb83b97731532d72be422cbc51ee64adb6fd56 # v0.24.4
+        with:
+          image: scintilla:scan
+          format: cyclonedx-json
+          output-file: scintilla-${{ env.VERSION }}.sbom.cdx.json
+          upload-artifact: true
+
+      - name: install pinned helm (checksum verified)
+        run: |
+          curl -fsSLo helm.tgz "https://get.helm.sh/helm-${HELM_VERSION}-linux-amd64.tar.gz"
+          echo "${HELM_SHA256}  helm.tgz" | sha256sum -c -
+          tar -xzf helm.tgz linux-amd64/helm && sudo mv linux-amd64/helm /usr/local/bin/helm
+
+      - name: package chart
+        run: |
+          helm lint deploy/helm/scintilla --strict
+          helm package deploy/helm/scintilla --version "$VERSION" --app-version "$VERSION"
+
+      - name: stop here for a dry run
+        if: env.DRY_RUN == 'true'
+        run: echo "Dry run complete; nothing was pushed, signed or released."
+
+      - name: log in to GHCR
+        if: env.DRY_RUN != 'true'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: push image
+        id: push
+        if: env.DRY_RUN != 'true'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: deploy/docker/Dockerfile
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ env.VERSION }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.version=${{ env.VERSION }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.licenses=Apache-2.0
+          cache-from: type=gha
+
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        if: env.DRY_RUN != 'true'
+
+      - name: sign image and attach SBOM attestation (keyless)
+        if: env.DRY_RUN != 'true'
+        env:
+          DIGEST: ${{ steps.push.outputs.digest }}
+        run: |
+          cosign sign --yes "${IMAGE}@${DIGEST}"
+          cosign attest --yes --type cyclonedx \
+            --predicate "scintilla-${VERSION}.sbom.cdx.json" "${IMAGE}@${DIGEST}"
+          echo "IMAGE_REF=${IMAGE}@${DIGEST}" >> "$GITHUB_ENV"
+
+      - name: push chart (OCI)
+        if: env.DRY_RUN != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GH_TOKEN" | helm registry login ghcr.io -u "${{ github.actor }}" --password-stdin
+          helm push "scintilla-${VERSION}.tgz" "$CHART_REPO"
+
+      - name: GitHub Release with changelog notes
+        if: env.DRY_RUN != 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          awk -v v="$BASE_VERSION" '
+            index($0, "## [" v "]") == 1 {on=1; next}
+            on && /^## \[/ {exit}
+            on {print}' CHANGELOG.md > notes.md
+          cat >> notes.md <<EOF
+
+          ---
+          **Container image** (signed, keyless): \`${IMAGE_REF}\`
+          Verify: \`cosign verify ${IMAGE_REF} --certificate-identity-regexp 'https://github.com/${{ github.repository }}/' --certificate-oidc-issuer https://token.actions.githubusercontent.com\`
+
+          **Helm chart:** \`helm install scintilla ${CHART_REPO}/scintilla --version ${VERSION}\`
+          EOF
+          prerelease=""
+          [[ "$VERSION" == *-* ]] && prerelease="--prerelease"
+          gh release create "$TAG" --repo "${{ github.repository }}" --title "Scintilla $VERSION" \
+            --notes-file notes.md $prerelease \
+            "scintilla-${VERSION}.sbom.cdx.json" "scintilla-${VERSION}.tgz"

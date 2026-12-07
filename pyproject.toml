@@ -1,6 +1,6 @@
 [project]
 name = "scintilla"
-version = "0.1.0"
+version = "0.1.1"
 description = "MCP gateway giving AI clients governed, read-only access to FHIR R4 health data"
 readme = "README.md"
 license = "Apache-2.0"

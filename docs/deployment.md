@@ -52,14 +52,24 @@ Clean up with `helm uninstall scintilla -n scintilla-test && kubectl delete name
 
 Scintilla calls no service it doesn't operate itself, and it hosts and calls no LLM. The MCP client decides which model sees the data.
 
-## 2. Build and publish the image
+## 2. Get the image
+
+**Use the published image** (recommended). Each release publishes `ghcr.io/rimmelasghar/scintilla:<version>`. The image is scanned (no fixable HIGH or CRITICAL findings), carries a CycloneDX SBOM attestation, and is signed with keyless cosign. Verify it before use:
 
 ```bash
-docker build -f deploy/docker/Dockerfile -t registry.example.invalid/scintilla:0.1.0 .
-docker push registry.example.invalid/scintilla:0.1.0
+cosign verify ghcr.io/rimmelasghar/scintilla:0.1.1   --certificate-identity-regexp '^https://github.com/rimmelasghar/Scintilla/'   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
-Deploy by digest (`image.digest`), and scan the image (for example with Trivy) in your pipeline. The image runs as UID 10001, needs no writable root filesystem and has no shell entrypoint.
+Mirror it into your own registry if your cluster can't reach ghcr.io. The Helm chart is published too: `helm install scintilla oci://ghcr.io/rimmelasghar/charts/scintilla --version 0.1.1`.
+
+**Or build it yourself:**
+
+```bash
+docker build -f deploy/docker/Dockerfile -t registry.example.invalid/scintilla:0.1.1 .
+docker push registry.example.invalid/scintilla:0.1.1
+```
+
+Either way, deploy by digest (`image.digest`) and scan the image in your pipeline. The image runs as UID 10001, needs no writable root filesystem and has no shell entrypoint.
 
 ## 3. Prepare the database
 
