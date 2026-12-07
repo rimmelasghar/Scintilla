@@ -4,6 +4,35 @@ This guide is for hospital, regional and vendor IT teams deploying Scintilla on-
 
 > Scintilla processes special-category health data (GDPR Art. 9). Complete the [go-live checklist](go-live-checklist.md) and the [DPIA template](compliance/dpia-template.md) before connecting a production FHIR server.
 
+## Try it locally first
+
+Before a real cluster, you can run the chart on **Docker Desktop's Kubernetes** (or kind) against the synthetic dev stack in about 5 minutes. This was tested on Kubernetes 1.36 with Helm 4.3. It runs in `dev` mode, with synthetic data only.
+
+```bash
+# 1. Dev FHIR server with synthetic patients, and the image (on the host)
+docker compose -f deploy/docker/compose.dev.yml up -d --build
+
+# 2. Throwaway PostgreSQL, Redis and the Secret the chart expects
+kubectl create namespace scintilla-test
+kubectl apply -f deploy/helm/examples/local/dependencies.yaml
+kubectl -n scintilla-test rollout status deploy/postgres
+
+# 3. Install the chart (the migration hook runs first)
+helm upgrade --install scintilla deploy/helm/scintilla -n scintilla-test   -f deploy/helm/examples/local/values-local.yaml --wait
+
+# 4. Call it
+kubectl -n scintilla-test port-forward svc/scintilla-scintilla 8100:8000
+curl -H "Host: 127.0.0.1:8000" http://127.0.0.1:8100/readyz      # {"status":"ready"}
+```
+
+Connect an MCP client to `http://127.0.0.1:8100/mcp` with header `Authorization: Bearer k8s-test-only-static-token`. The client must send `Host: 127.0.0.1:8000`, the public URL in the local values. Then try the scenarios in the README.
+
+What this proves, and what it doesn't:
+- **Proves:** the migration hook and its grants, readiness, rolling upgrades, pod hardening (non-root, read-only filesystem, no capabilities, no API token) and the audit chain across replicas.
+- **Doesn't prove:** NetworkPolicy enforcement (Docker Desktop's network plugin doesn't enforce it; use Calico or Cilium to test it), production auth, TLS, or autoscaling under load.
+
+Clean up with `helm uninstall scintilla -n scintilla-test && kubectl delete namespace scintilla-test`.
+
 ## 1. What you need
 
 | Component | Requirement |

@@ -1,0 +1,29 @@
+# LOCAL TRIAL ONLY: dev mode, synthetic data, the dev HAPI FHIR server running on
+# the host through deploy/docker/compose.dev.yml. See docs/deployment.md, "Try it locally".
+image:
+  repository: scintilla
+  tag: dev
+  pullPolicy: Never
+replicaCount: 2
+config:
+  env: dev
+  publicUrl: http://127.0.0.1:8000/mcp
+  auth:
+    issuer: https://idp.test.invalid/realms/test
+    jwksUri: https://idp.test.invalid/realms/test/certs
+    roleMapping: '{"dev-clinician":"clinician","dev-quality":"quality_analyst"}'
+  fhir:
+    baseUrl: http://host.docker.internal:8080/fhir
+    authMode: none
+    tokenUrl: https://idp.test.invalid/token
+autoscaling:
+  enabled: false
+networkPolicy:
+  enabled: true
+  ingressFrom:
+    - podSelector: {}
+  egress:
+    - cidr: 10.0.0.0/8
+      ports: [5432, 6379]
+    - cidr: 192.168.65.0/24
+      ports: [8080]

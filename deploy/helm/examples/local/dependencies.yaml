@@ -1,0 +1,87 @@
+# LOCAL TRIAL ONLY (Docker Desktop Kubernetes or kind), with the synthetic dev stack.
+# Throwaway PostgreSQL and Redis plus the Secret the chart expects. Every value
+# below is a local placeholder, not a secret. Never use this file with real data
+# or in a shared cluster. See docs/deployment.md, "Try it locally".
+apiVersion: v1
+kind: Secret
+metadata: {name: test-db, namespace: scintilla-test}
+stringData:
+  POSTGRES_PASSWORD: k8s-test-only-owner
+  SCINTILLA_APP_DB_PASSWORD: k8s-test-only-app
+  REDIS_PASSWORD: k8s-test-only-redis
+---
+apiVersion: v1
+kind: ConfigMap
+metadata: {name: pg-init, namespace: scintilla-test}
+data:
+  10-roles.sh: |
+    #!/bin/sh
+    set -eu
+    psql -v ON_ERROR_STOP=1 -v app_password="$SCINTILLA_APP_DB_PASSWORD" \
+      --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" <<'SQL'
+    CREATE ROLE scintilla_app LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE;
+    ALTER ROLE scintilla_app PASSWORD :'app_password';
+    REVOKE ALL ON DATABASE scintilla FROM PUBLIC;
+    GRANT CONNECT ON DATABASE scintilla TO scintilla_app;
+    SQL
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: postgres, namespace: scintilla-test}
+spec:
+  selector: {matchLabels: {app: postgres}}
+  template:
+    metadata: {labels: {app: postgres}}
+    spec:
+      containers:
+        - name: postgres
+          image: postgres:16.4-alpine
+          env:
+            - {name: POSTGRES_DB, value: scintilla}
+            - {name: POSTGRES_USER, value: scintilla_owner}
+            - {name: POSTGRES_PASSWORD, valueFrom: {secretKeyRef: {name: test-db, key: POSTGRES_PASSWORD}}}
+            - {name: SCINTILLA_APP_DB_PASSWORD, valueFrom: {secretKeyRef: {name: test-db, key: SCINTILLA_APP_DB_PASSWORD}}}
+          ports: [{containerPort: 5432}]
+          readinessProbe:
+            exec: {command: ["pg_isready", "-U", "scintilla_owner", "-d", "scintilla"]}
+            periodSeconds: 3
+          volumeMounts: [{name: init, mountPath: /docker-entrypoint-initdb.d}]
+      volumes: [{name: init, configMap: {name: pg-init}}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: postgres, namespace: scintilla-test}
+spec: {selector: {app: postgres}, ports: [{port: 5432}]}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: redis, namespace: scintilla-test}
+spec:
+  selector: {matchLabels: {app: redis}}
+  template:
+    metadata: {labels: {app: redis}}
+    spec:
+      containers:
+        - name: redis
+          image: redis:7.4.1-alpine
+          args: ["redis-server", "--save", "", "--appendonly", "no", "--requirepass", "$(REDIS_PASSWORD)"]
+          env:
+            - {name: REDIS_PASSWORD, valueFrom: {secretKeyRef: {name: test-db, key: REDIS_PASSWORD}}}
+          ports: [{containerPort: 6379}]
+---
+apiVersion: v1
+kind: Service
+metadata: {name: redis, namespace: scintilla-test}
+spec: {selector: {app: redis}, ports: [{port: 6379}]}
+---
+# The Secret the chart references (existingSecret). Dev-mode values only.
+apiVersion: v1
+kind: Secret
+metadata: {name: scintilla-secrets, namespace: scintilla-test}
+stringData:
+  SCINTILLA_DEID__HMAC_KEY: k8s-test-only-hmac-key-0123456789abcdef
+  SCINTILLA_DB__URL: postgresql://scintilla_app:k8s-test-only-app@postgres:5432/scintilla
+  SCINTILLA_DB__MIGRATION_URL: postgresql://scintilla_owner:k8s-test-only-owner@postgres:5432/scintilla
+  SCINTILLA_REDIS__URL: redis://:k8s-test-only-redis@redis:6379/0
+  SCINTILLA_AUTH__DEV_STATIC_TOKEN: k8s-test-only-static-token
+  SCINTILLA_AUTH__DEV_PRACTITIONER_ID: dev-practitioner-001
