@@ -1,6 +1,6 @@
 # Deployment guide
 
-This guide is for hospital, regional and vendor IT teams deploying Scintilla on-premise or in an EU cloud tenancy. It assumes Kubernetes 1.27+ and Helm 3. For a single-host trial, use the Docker image with the same settings.
+This guide is for hospital, regional and vendor IT teams deploying Scintilla on-premise or in an EU cloud tenancy. It assumes Kubernetes 1.27+ and Helm 3. For a single Linux server without Kubernetes, see [self-hosting.md](self-hosting.md).
 
 > Scintilla processes special-category health data (GDPR Art. 9). Complete the [go-live checklist](go-live-checklist.md) and the [DPIA template](compliance/dpia-template.md) before connecting a production FHIR server.
 
