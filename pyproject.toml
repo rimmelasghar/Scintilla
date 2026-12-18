@@ -14,7 +14,7 @@ dependencies = [
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.3",
     "pyjwt[crypto]>=2.15.1",
-    "redis>=8.2.0",
+    "redis>=8.2.1",
     "sqlalchemy[asyncio]>=2.1.9",
 ]
 
