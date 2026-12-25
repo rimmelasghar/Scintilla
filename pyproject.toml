@@ -28,7 +28,7 @@ packages = ["src/scintilla"]
 [dependency-groups]
 dev = [
     "asyncpg-stubs>=0.32.0",
-    "mypy>=2.4.1",
+    "mypy>=2.5.0",
     "pip-audit>=2.10.1",
     "pytest>=9.2.0",
     "pytest-asyncio>=1.5.0",
